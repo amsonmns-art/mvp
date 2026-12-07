@@ -1,379 +1,558 @@
-ا
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MVP — نربط الإدارة بالميدان</title>
+  <title>رابط (Rabit) — MVP</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    body { font-family: system-ui, sans-serif; background: #f3f5f8; margin: 0; padding: 18px; color: #111827; }
-    .wrap { max-width: 560px; margin: auto; background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 4px 18px rgba(0,0,0,.06); }
-    h1 { margin: 0 0 4px; font-size: 24px; }
-    .slogan { margin: 0 0 16px; color: #4b5563; font-size: 14px; }
-    .row { display: flex; gap: 8px; margin-bottom: 12px; }
-    button { flex: 1; padding: 10px 12px; border: 0; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
-    .primary { background: #15803d; color: #fff; }
-    .secondary { background: #e5e7eb; color: #111827; }
-    .warn { background: #d97706; color: #fff; }
-    input, select { width: 100%; box-sizing: border-box; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 9px; font-size: 14px; }
-    .card { border: 1px solid #e5e7eb; border-radius: 11px; padding: 12px; margin-top: 12px; background: #fafafa; }
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #15803d;
+      --primary-dark: #166534;
+      --accent: #0f766e;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+    }
+    .app { max-width: 920px; margin: 0 auto; }
+    .top {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 { margin: 0 0 4px; font-size: 22px; }
+    .brand p { margin: 0; color: var(--muted); font-size: 13px; }
+    .pill {
+      background: #ecfdf5;
+      color: var(--primary-dark);
+      border: 1px solid #a7f3d0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 780px) {
+      .grid-2 { grid-template-columns: 1.1fr 0.9fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 17px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #374151; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1; }
+    .btn-secondary { background: #e5e7eb; color: var(--text); flex: 1; }
+    .btn-google { background: #1d4ed8; color: #fff; width: 100%; margin-bottom: 8px; }
+    .btn-warn { background: var(--warn); color: #fff; }
+    .btn-dark { background: #1f2937; color: #fff; }
+    #map {
+      height: 300px;
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      z-index: 1;
+    }
+    .order-item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fafafa;
+    }
+    .status-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .done { background: #dcfce7; color: var(--primary-dark); }
+    .pending { background: #fef3c7; color: var(--warn); }
+    .break-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 10px;
+      font-weight: 700;
+    }
+    .notice {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 10px;
+    }
     .hidden { display: none; }
-    .status { margin-top: 12px; padding: 10px 12px; border-radius: 9px; background: #eff6ff; color: #1e3a8a; font-size: 13px; white-space: pre-wrap; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; background: #dcfce7; color: #166534; font-weight: 700; }
+    .small { font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>MVP</h1>
-    <p class="slogan">نربط الإدارة بالميدان... والطلب بوجهته بأذكى مسار</p>
+  <div class="app">
+    <div class="top">
+      <div class="brand">
+        <h1>رابط (Rabit) — MVP</h1>
+        <p>ربط الإدارة بالميدان • تتبع مجاني • استراحة 10 دقائق بين الطلبات</p>
+      </div>
+      <div class="pill" id="envBadge">وضع تجريبي محلي • جاهز لربط Supabase</div>
+    </div>
 
-    <!-- شاشة الدخول / عميل جديد -->
-    <div id="authSection">
+    <!-- شاشة السماح بالدخول والموقع -->
+    <div class="card" id="permissionGate">
+      <h2>إذن الدخول وتحديد الموقع</h2>
+      <p class="small">عند الدخول، نطلب إذن الوصول إلى موقعك لتعبئته تلقائياً على الخريطة بدلاً من إدخاله يدوياً، مع الحفاظ على خصوصية المناديب فيما بينهم.</p>
       <div class="row">
-        <button class="primary" id="btnShowLogin" onclick="switchAuth('login')">تسجيل دخول</button>
-        <button class="secondary" id="btnShowSignup" onclick="switchAuth('signup')">عميل جديد</button>
+        <button class="btn-primary" id="btnAllowEntry">السماح بالدخول وتحديد الموقع تلقائياً</button>
+        <button class="btn-secondary" id="btnManualLoc">الدخول بإدخال الموقع يدوياً</button>
       </div>
-
-      <div id="loginForm">
-        <input type="email" id="loginEmail" placeholder="البريد الإلكتروني" />
-        <input type="password" id="loginPass" placeholder="كلمة المرور" />
-        <button class="primary" style="width:100%" onclick="handleLogin()">دخول</button>
-      </div>
-
-      <div id="signupForm" class="hidden">
-        <div class="row">
-          <button class="primary" id="roleManagerBtn" onclick="chooseRole('manager')">مدير شركة</button>
-          <button class="secondary" id="roleDriverBtn" onclick="chooseRole('driver')">مندوب</button>
-        </div>
-
-        <input type="text" id="fullName" placeholder="الاسم الكامل" />
-        <input type="email" id="signupEmail" placeholder="البريد الإلكتروني (لاستلام رمز OTP مجاناً)" />
-        <input type="password" id="signupPass" placeholder="كلمة المرور (6 أحرف فأكثر)" />
-
-        <div id="managerSignupExtra">
-          <input type="text" id="companyName" placeholder="اسم الشركة" />
-          <input type="text" id="companyType" placeholder="طبيعة الشركة (مثلاً: توصيل، أغذية)" />
-          <input type="text" id="country" placeholder="البلد" />
-          <input type="text" id="area" placeholder="المنطقة" />
-          <input type="number" id="breakMin" placeholder="الاستراحة بين الطلبات بالدقائق (الحد الأدنى 10)" min="10" value="10" />
-        </div>
-
-        <div id="driverSignupExtra" class="hidden">
-          <input type="text" id="driverRoomCode" placeholder="كود الغرفة الذي أرسله المدير" />
-          <button class="secondary" style="width:100%;margin-bottom:10px;" onclick="captureLocation('driver')">تفعيل الموقع الجغرافي (GPS)</button>
-        </div>
-
-        <button class="primary" style="width:100%" onclick="handleSignup()">إرسال رمز التحقق (OTP)</button>
-
-        <div id="otpArea" class="hidden" style="margin-top:10px;">
-          <input type="text" id="otpInput" placeholder="أدخل رمز التحقق من بريدك" />
-          <button class="primary" style="width:100%" onclick="handleVerifyOtp()">تأكيد الرمز وإنشاء الحساب</button>
-        </div>
-      </div>
+      <div class="notice" id="permStatus">بانتظار موافقتك للدخول وتفعيل الموقع.</div>
     </div>
 
-    <!-- لوحة المدير -->
-    <div id="managerPanel" class="hidden">
-      <div class="row" style="align-items:center;justify-content:space-between;">
-        <span class="badge">لوحة المدير — MVP</span>
-        <button class="secondary" style="flex:0 0 auto" onclick="handleLogout()">خروج</button>
+    <!-- شاشة الدخول / التسجيل -->
+    <div class="card hidden" id="authCard">
+      <h2>الدخول وربط الحساب</h2>
+      <div class="row">
+        <button class="btn-primary" id="tabCourier" onclick="setRole('courier')">حساب مندوب</button>
+        <button class="btn-secondary" id="tabManager" onclick="setRole('manager')">حساب إدارة / مشرف</button>
       </div>
 
-      <div class="card">
-        <strong>إنشاء غرفة جديدة بكود</strong>
-        <p class="slogan" style="margin:4px 0 10px;">يمكنك إنشاء أكثر من غرفة وإرسال كود الغرفة للمندوب.</p>
-        <input type="number" id="roomBreakMin" placeholder="مدة الاستراحة بين الطلبات (الحد الأدنى 10 دقائق)" min="10" value="10" />
-        <button class="primary" style="width:100%" onclick="createRoom()">توليد غرفة جديدة وكود</button>
-        <div id="roomsList" style="margin-top:10px;font-size:13px;"></div>
+      <button class="btn-google" onclick="loginWithGoogle()">المتابعة أو ربط الحساب عبر Google</button>
+
+      <label for="userName">الاسم الكامل</label>
+      <input id="userName" type="text" placeholder="مثال: أحمد شكري" />
+
+      <label for="userEmail">البريد الإلكتروني</label>
+      <input id="userEmail" type="email" placeholder="name@example.com" />
+
+      <div id="companyCodeBox">
+        <label for="companyCode">كود الشركة (مطلوب عند التسجيل الأول أو تغيير الشركة فقط)</label>
+        <input id="companyCode" type="text" placeholder="أدخل كود الشركة الخاص بك" />
       </div>
 
-      <div class="card">
-        <strong>إضافة طلب وتوزيعه (يدوي أو ذكي)</strong>
-        <select id="selectedRoomId"></select>
-        <input type="text" id="orderTitle" placeholder="اسم أو رقم الطلب" />
-        <input type="number" step="any" id="dropoffLat" placeholder="خط العرض للطلب (مثلاً 31.9539)" />
-        <input type="number" step="any" id="dropoffLng" placeholder="خط الطول للطلب (مثلاً 35.9106)" />
-        <select id="dispatchMode">
-          <option value="manual">توزيع يدوي للمندوب</option>
-          <option value="near_home">ذكي: الأقرب لمنزل المندوب (السيارة معه)</option>
-          <option value="near_company_far_home">ذكي: الأقرب للشركة أولاً للمندوب الأبعد منزلاً (تسليم سيارة الشركة)</option>
-        </select>
-        <button class="primary" style="width:100%" onclick="addOrder()">إضافة وتوزيع الطلب</button>
+      <div class="row">
+        <input id="latInput" type="number" step="any" placeholder="خط العرض (تلقائي)" style="flex:1; margin-bottom:0;" />
+        <input id="lngInput" type="number" step="any" placeholder="خط الطول (تلقائي)" style="flex:1; margin-bottom:0;" />
       </div>
 
-      <div class="card">
-        <strong>متابعة مواقع المناديب والطلبات</strong>
-        <button class="secondary" style="width:100%;margin:8px 0;" onclick="refreshManagerData()">تحديث البيانات الآن</button>
-        <div id="managerLiveView" style="font-size:13px;"></div>
-      </div>
+      <button class="btn-primary" onclick="enterWorkspace()" style="width:100%;">دخول إلى المنصة</button>
+      <p class="small">ملاحظة: لا يتم عرض قائمة شركات عامة ولا كشف مواقع أو بيانات المناديب الآخرين لزملائهم.</p>
     </div>
 
-    <!-- لوحة المندوب -->
-    <div id="driverPanel" class="hidden">
-      <div class="row" style="align-items:center;justify-content:space-between;">
-        <span class="badge">لوحة المندوب — MVP</span>
-        <button class="secondary" style="flex:0 0 auto" onclick="handleLogout()">خروج</button>
+    <!-- مساحة العمل الرئيسية -->
+    <div class="hidden" id="workspace">
+      <div class="grid grid-2">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <h2 id="activeUserTitle" style="margin-bottom:2px;">المندوب</h2>
+              <div class="small" id="activeCompanyInfo">الشركة: مرتبطة بالكود</div>
+            </div>
+            <div class="row" style="margin-bottom:0;">
+              <button class="btn-secondary" style="flex:none;" onclick="toggleChangeCompany()">تغيير الشركة</button>
+              <button class="btn-dark" style="flex:none;" onclick="logoutUser()">خروج</button>
+            </div>
+          </div>
+
+          <div id="changeCompanyPanel" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+            <label for="newCompanyCode">كود الشركة الجديدة</label>
+            <div class="row">
+              <input id="newCompanyCode" type="text" placeholder="أدخل كود الشركة الجديدة" style="flex:1; margin-bottom:0;" />
+              <button class="btn-warn" onclick="applyNewCompany()">تحديث الكود</button>
+            </div>
+          </div>
+
+          <div class="break-box" id="breakTimerBox">
+            حالة الاستراحة بين الطلبات: جاهز لاستلام أو متابعة الطلب التالي (الحد الأدنى للاستراحة 10 دقائق بعد تسليم طلب).
+          </div>
+
+          <div id="map"></div>
+          <div class="small" id="coordsReadout" style="margin-top:6px;">الإحداثيات الحالية: جاري التحديث...</div>
+        </div>
+
+        <div class="card">
+          <h2>طلبات المندوب</h2>
+          <div class="row">
+            <input id="newOrderTitle" type="text" placeholder="عنوان أو رقم طلب جديد..." style="flex:1; margin-bottom:0;" />
+            <button class="btn-primary" style="flex:none;" onclick="addOrder()">إضافة</button>
+          </div>
+          <div id="ordersList" style="margin-top:10px;"></div>
+        </div>
       </div>
 
-      <div class="card">
-        <strong>ربط الغرفة ومشاركة الموقع</strong>
-        <input type="text" id="activeRoomCode" placeholder="أدخل كود الغرفة" />
-        <div class="row">
-          <button class="primary" onclick="joinRoomAndShareGPS()">دخول الغرفة وتشغيل GPS</button>
-          <button class="warn" onclick="stopGPS()">إيقاف GPS</button>
-        </div>
-        <div id="roadAlertBox" class="status" style="background:#fef3c7;color:#92400e;margin-top:8px;">
-          تنبيه الطريق: التزم بالسرعة القانونية وانتبه لكاميرات الرصد والطرق الممنوعة.
-        </div>
-      </div>
-
-      <div class="card">
-        <strong>طلبات اليوم وحالة الاستراحة</strong>
-        <button class="secondary" style="width:100%;margin:8px 0;" onclick="refreshDriverOrders()">تحديث طلباتي</button>
-        <div id="driverOrdersView" style="font-size:13px;"></div>
+      <!-- إعدادات ربط Supabase (مشروع MVP) -->
+      <div class="card" style="margin-top:12px;">
+        <h2>إعدادات الربط الحي بـ Supabase (مشروع MVP)</h2>
+        <p class="small">اربط مشروعك لتخزين البيانات في الجداول (<code>companies</code>, <code>profiles</code>, <code>orders</code>, <code>rooms</code>, <code>driver_locations</code>, <code>activity_logs</code>) وتفعيل مصادقة Google.</p>
+        <label for="sbUrl">Supabase Project URL</label>
+        <input id="sbUrl" type="text" placeholder="https://xxxxxxxxxxxx.supabase.co" />
+        <label for="sbKey">Supabase anon public key</label>
+        <input id="sbKey" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." />
+        <button class="btn-secondary" style="width:100%;" onclick="saveSupabaseConfig()">حفظ إعدادات الربط محلياً</button>
+        <div class="notice" id="sbStatus">غير متصل بقاعدة بيانات حية بعد — يعمل حالياً بالذاكرة المحلية للمتصفح.</div>
       </div>
     </div>
-
-    <div id="statusBox" class="status">جاهز للعمل على مشروع MVP.</div>
   </div>
 
-  <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const BREAK_SECONDS = 10 * 60; // 10 دقائق بين كل طلب وآخر
+    const STORAGE_KEY = 'rabit_mvp_state_v1';
 
-    const SUPABASE_URL = 'https://jnbnxncuzvnywayexxte.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable__9i8Y6Y20JN6iF3SFqOzIg_3KjOlslJ';
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    let role = 'manager';
-    let coords = { lat: 31.9539, lng: 35.9106 };
-    let gpsTimer = null;
-    let currentUser = null;
-    let knownOrderIds = new Set();
-
-    const setStatus = (t) => { document.getElementById('statusBox').textContent = t; };
-
-    window.switchAuth = (mode) => {
-      document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
-      document.getElementById('signupForm').classList.toggle('hidden', mode !== 'signup');
-      document.getElementById('btnShowLogin').className = mode === 'login' ? 'primary' : 'secondary';
-      document.getElementById('btnShowSignup').className = mode === 'signup' ? 'primary' : 'secondary';
+    let state = {
+      role: 'courier',
+      name: '',
+      email: '',
+      companyCode: '',
+      companyLinkedOnce: false,
+      lat: 31.9539,
+      lng: 35.9106,
+      breakUntil: 0,
+      sbUrl: '',
+      sbKey: '',
+      orders: [
+        { id: 1, title: 'طلب #101 — شارع الجامعة', delivered: true },
+        { id: 2, title: 'طلب #102 — وسط البلد', delivered: false },
+        { id: 3, title: 'طلب #103 — الجبيهة', delivered: false }
+      ]
     };
 
-    window.chooseRole = (r) => {
-      role = r;
-      document.getElementById('managerSignupExtra').classList.toggle('hidden', r !== 'manager');
-      document.getElementById('driverSignupExtra').classList.toggle('hidden', r !== 'driver');
-      document.getElementById('roleManagerBtn').className = r === 'manager' ? 'primary' : 'secondary';
-      document.getElementById('roleDriverBtn').className = r === 'driver' ? 'primary' : 'secondary';
-    };
+    let map, marker;
 
-    window.captureLocation = () => {
-      if (!navigator.geolocation) return setStatus('الجهاز لا يدعم GPS.');
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function autofillForm() {
+      if (state.name) document.getElementById('userName').value = state.name;
+      if (state.email) document.getElementById('userEmail').value = state.email;
+      if (state.companyCode) document.getElementById('companyCode').value = state.companyCode;
+      if (state.lat) document.getElementById('latInput').value = Number(state.lat).toFixed(6);
+      if (state.lng) document.getElementById('lngInput').value = Number(state.lng).toFixed(6);
+      if (state.sbUrl) document.getElementById('sbUrl').value = state.sbUrl;
+      if (state.sbKey) document.getElementById('sbKey').value = state.sbKey;
+      updateCompanyCodeVisibility();
+      updateSbBadge();
+    }
+
+    function updateCompanyCodeVisibility() {
+      const box = document.getElementById('companyCodeBox');
+      if (state.role === 'manager') {
+        box.classList.add('hidden');
+        return;
+      }
+      if (state.companyLinkedOnce && state.companyCode) {
+        box.classList.add('hidden');
+      } else {
+        box.classList.remove('hidden');
+      }
+    }
+
+    function setRole(role) {
+      state.role = role;
+      document.getElementById('tabCourier').className = role === 'courier' ? 'btn-primary' : 'btn-secondary';
+      document.getElementById('tabManager').className = role === 'manager' ? 'btn-primary' : 'btn-secondary';
+      updateCompanyCodeVisibility();
+      saveState();
+    }
+
+    function requestAutoLocation(onDone) {
+      const statusEl = document.getElementById('permStatus');
+      if (!navigator.geolocation) {
+        statusEl.textContent = 'المتصفح لا يدعم تحديد الموقع تلقائياً، يمكنك إدخال الإحداثيات يدوياً.';
+        if (onDone) onDone(false);
+        return;
+      }
+      statusEl.textContent = 'جاري طلب إذن الموقع وتعبئة الإحداثيات تلقائياً...';
       navigator.geolocation.getCurrentPosition(
-        (p) => {
-          coords = { lat: p.coords.latitude, lng: p.coords.longitude };
-          setStatus(`تم تفعيل الموقع: ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`);
+        (pos) => {
+          state.lat = pos.coords.latitude;
+          state.lng = pos.coords.longitude;
+          document.getElementById('latInput').value = state.lat.toFixed(6);
+          document.getElementById('lngInput').value = state.lng.toFixed(6);
+          statusEl.textContent = 'تم تحديد موقعك وتعبئته تلقائياً بنجاح.';
+          saveState();
+          if (map && marker) {
+            marker.setLatLng([state.lat, state.lng]);
+            map.setView([state.lat, state.lng], 14);
+          }
+          updateCoordsText();
+          if (onDone) onDone(true);
         },
-        () => setStatus('يرجى السماح بصلاحية الموقع.')
+        () => {
+          statusEl.textContent = 'لم يتم منح إذن الموقع تلقائياً؛ يمكنك المتابعة وتعبئة الموقع يدوياً.';
+          saveState();
+          if (onDone) onDone(false);
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
       );
-    };
+    }
 
-    window.handleSignup = async () => {
-      const email = document.getElementById('signupEmail').value.trim();
-      const password = document.getElementById('signupPass').value;
-      const { error } = await supabase.auth.signUp({ email, password });
-      if (error) return setStatus('خطأ في التسجيل: ' + error.message);
-      document.getElementById('otpArea').classList.remove('hidden');
-      setStatus('تم إرسال رمز التحقق OTP إلى بريدك الإلكتروني.');
-    };
+    document.getElementById('btnAllowEntry').addEventListener('click', () => {
+      requestAutoLocation(() => {
+        document.getElementById('permissionGate').classList.add('hidden');
+        document.getElementById('authCard').classList.remove('hidden');
+        autofillForm();
+      });
+    });
 
-    window.handleVerifyOtp = async () => {
-      const email = document.getElementById('signupEmail').value.trim();
-      const token = document.getElementById('otpInput').value.trim();
-      const { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
-      if (error) return setStatus('رمز التحقق غير صحيح: ' + error.message);
+    document.getElementById('btnManualLoc').addEventListener('click', () => {
+      document.getElementById('permissionGate').classList.add('hidden');
+      document.getElementById('authCard').classList.remove('hidden');
+      autofillForm();
+    });
 
-      const uid = data.user.id;
-      const full_name = document.getElementById('fullName').value.trim() || 'مستخدم MVP';
-
-      if (role === 'manager') {
-        const breakMinutes = Math.max(10, parseInt(document.getElementById('breakMin').value || '10', 10));
-        const roomCode = 'MVP-' + Math.random().toString(36).substring(2, 7).toUpperCase();
-        await supabase.from('profiles').upsert({
-          id: uid, full_name, role: 'manager',
-          company_name: document.getElementById('companyName').value.trim(),
-          company_type: document.getElementById('companyType').value.trim(),
-          country: document.getElementById('country').value.trim(),
-          area: document.getElementById('area').value.trim(),
-          room_code: roomCode
-        });
-        await supabase.from('rooms').insert({ manager_id: uid, room_code: roomCode, break_minutes: breakMinutes });
-        setStatus(`تم إنشاء حساب المدير! كود الغرفة: ${roomCode} | الاستراحة: ${breakMinutes} دقيقة.`);
-      } else {
-        const room_code = document.getElementById('driverRoomCode').value.trim().toUpperCase();
-        await supabase.from('profiles').upsert({
-          id: uid, full_name, role: 'driver', room_code,
-          home_lat: coords.lat, home_lng: coords.lng
-        });
-        setStatus('تم إنشاء حساب المندوب وربطه بالكود: ' + room_code);
+    function loginWithGoogle() {
+      if (!state.sbUrl || !state.sbKey) {
+        alert('لتفعيل تسجيل الدخول الفعلي عبر Google وSupabase، أضف Supabase Project URL و anon key في قسم إعدادات الربط وفعّل مزود Google في لوحة Supabase.');
+        return;
       }
-      await openPanelForUser(data.user);
-    };
+      const redirectTo = window.location.origin + window.location.pathname;
+      const authUrl = `${state.sbUrl.replace(/\/$/, '')}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
+      window.location.href = authUrl;
+    }
 
-    window.handleLogin = async () => {
-      const email = document.getElementById('loginEmail').value.trim();
-      const password = document.getElementById('loginPass').value;
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) return setStatus('خطأ في الدخول: ' + error.message);
-      await openPanelForUser(data.user);
-    };
+    function enterWorkspace() {
+      const nameVal = document.getElementById('userName').value.trim();
+      const emailVal = document.getElementById('userEmail').value.trim();
+      const codeVal = document.getElementById('companyCode').value.trim();
+      const latVal = parseFloat(document.getElementById('latInput').value);
+      const lngVal = parseFloat(document.getElementById('lngInput').value);
 
-    window.handleLogout = async () => {
-      stopGPS();
-      await supabase.auth.signOut();
-      currentUser = null;
-      document.getElementById('authSection').classList.remove('hidden');
-      document.getElementById('managerPanel').classList.add('hidden');
-      document.getElementById('driverPanel').classList.add('hidden');
-      setStatus('تم تسجيل الخروج.');
-    };
+      if (!nameVal) {
+        alert('يرجى إدخال الاسم.');
+        return;
+      }
+      if (state.role === 'courier' && !state.companyLinkedOnce && !codeVal) {
+        alert('يرجى إدخال كود الشركة عند التسجيل الأول.');
+        return;
+      }
 
-    async function openPanelForUser(user) {
-      currentUser = user;
-      document.getElementById('authSection').classList.add('hidden');
-      const { data: prof } = await supabase.from('profiles').select('*').eq('id', user.id).single();
-      if (!prof || prof.role === 'manager') {
-        document.getElementById('managerPanel').classList.remove('hidden');
-        document.getElementById('driverPanel').classList.add('hidden');
-        await refreshManagerData();
+      state.name = nameVal;
+      state.email = emailVal;
+      if (codeVal) {
+        state.companyCode = codeVal;
+        state.companyLinkedOnce = true;
+      }
+      if (!Number.isNaN(latVal)) state.lat = latVal;
+      if (!Number.isNaN(lngVal)) state.lng = lngVal;
+
+      saveState();
+      document.getElementById('authCard').classList.add('hidden');
+      document.getElementById('workspace').classList.remove('hidden');
+      renderWorkspace();
+    }
+
+    function logoutUser() {
+      document.getElementById('workspace').classList.add('hidden');
+      document.getElementById('authCard').classList.remove('hidden');
+      autofillForm();
+    }
+
+    function toggleChangeCompany() {
+      document.getElementById('changeCompanyPanel').classList.toggle('hidden');
+    }
+
+    function applyNewCompany() {
+      const nextCode = document.getElementById('newCompanyCode').value.trim();
+      if (!nextCode) {
+        alert('أدخل كود الشركة الجديدة.');
+        return;
+      }
+      state.companyCode = nextCode;
+      state.companyLinkedOnce = true;
+      saveState();
+      document.getElementById('changeCompanyPanel').classList.add('hidden');
+      document.getElementById('newCompanyCode').value = '';
+      renderWorkspace();
+    }
+
+    function initMap() {
+      if (map) {
+        map.invalidateSize();
+        marker.setLatLng([state.lat, state.lng]);
+        map.setView([state.lat, state.lng], 14);
+        return;
+      }
+      map = L.map('map').setView([state.lat, state.lng], 14);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+      marker = L.marker([state.lat, state.lng]).addTo(map).bindPopup(state.name || 'المندوب').openPopup();
+    }
+
+    function updateCoordsText() {
+      document.getElementById('coordsReadout').textContent =
+        `الإحداثيات الحالية: ${Number(state.lat).toFixed(6)}, ${Number(state.lng).toFixed(6)}`;
+    }
+
+    function renderOrders() {
+      const list = document.getElementById('ordersList');
+      const now = Date.now();
+      const onBreak = state.breakUntil > now;
+
+      list.innerHTML = '';
+      state.orders.forEach((ord) => {
+        const div = document.createElement('div');
+        div.className = 'order-item';
+
+        const info = document.createElement('div');
+        info.innerHTML = `<strong>${ord.title}</strong><div class="small">${ord.delivered ? 'تم تسليمه' : 'لم يتم تسليمه'}</div>`;
+
+        const badge = document.createElement('span');
+        badge.className = `status-tag ${ord.delivered ? 'done' : 'pending'}`;
+        badge.textContent = ord.delivered ? 'تم تسليمه' : 'لم يتم تسليمه';
+
+        const btn = document.createElement('button');
+        btn.className = ord.delivered ? 'btn-secondary' : 'btn-primary';
+        btn.style.flex = 'none';
+        btn.textContent = ord.delivered ? 'إلغاء التسليم' : 'تأكيد التسليم';
+        btn.disabled = !ord.delivered && onBreak;
+        btn.onclick = () => {
+          if (!ord.delivered) {
+            ord.delivered = true;
+            state.breakUntil = Date.now() + BREAK_SECONDS * 1000;
+          } else {
+            ord.delivered = false;
+          }
+          saveState();
+          renderOrders();
+          updateBreakTimer();
+        };
+
+        const right = document.createElement('div');
+        right.style.display = 'flex';
+        right.style.alignItems = 'center';
+        right.style.gap = '6px';
+        right.appendChild(badge);
+        right.appendChild(btn);
+
+        div.appendChild(info);
+        div.appendChild(right);
+        list.appendChild(div);
+      });
+    }
+
+    function addOrder() {
+      const inp = document.getElementById('newOrderTitle');
+      const title = inp.value.trim();
+      if (!title) return;
+      state.orders.unshift({ id: Date.now(), title, delivered: false });
+      inp.value = '';
+      saveState();
+      renderOrders();
+    }
+
+    function updateBreakTimer() {
+      const box = document.getElementById('breakTimerBox');
+      const remMs = state.breakUntil - Date.now();
+      if (remMs > 0) {
+        const totalSec = Math.ceil(remMs / 1000);
+        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const secs = String(totalSec % 60).padStart(2, '0');
+        box.textContent = `فترة استراحة إجبارية نشطة: ${mins}:${secs} متبقية بين الطلبات (الحد الأدنى 10 دقائق).`;
       } else {
-        document.getElementById('driverPanel').classList.remove('hidden');
-        document.getElementById('managerPanel').classList.add('hidden');
-        if (prof.room_code) document.getElementById('activeRoomCode').value = prof.room_code;
-        await refreshDriverOrders();
+        box.textContent = 'حالة الاستراحة: جاهز الآن (يتم تفعيل عدّاد 10 دقائق تلقائياً عند تأكيد تسليم أي طلب).';
       }
     }
 
-    window.createRoom = async () => {
-      const break_minutes = Math.max(10, parseInt(document.getElementById('roomBreakMin').value || '10', 10));
-      const room_code = 'MVP-' + Math.random().toString(36).substring(2, 7).toUpperCase();
-      const { error } = await supabase.from('rooms').insert({ manager_id: currentUser.id, room_code, break_minutes });
-      if (error) return setStatus('خطأ إنشاء الغرفة: ' + error.message);
-      setStatus(`تم إنشاء غرفة جديدة بالكود: ${room_code}`);
-      await refreshManagerData();
-    };
-
-    function dist(lat1, lng1, lat2, lng2) {
-      if ([lat1, lng1, lat2, lng2].some(v => v === null || v === undefined)) return 999999;
-      return Math.hypot((lat1 - lat2) * 111, (lng1 - lng2) * 90);
+    function saveSupabaseConfig() {
+      state.sbUrl = document.getElementById('sbUrl').value.trim();
+      state.sbKey = document.getElementById('sbKey').value.trim();
+      saveState();
+      updateSbBadge();
+      alert('تم حفظ بيانات مشروع Supabase محلياً في المتصفح.');
     }
 
-    window.addOrder = async () => {
-      const room_id = document.getElementById('selectedRoomId').value;
-      const title = document.getElementById('orderTitle').value.trim() || 'طلب جديد';
-      const dropoff_lat = parseFloat(document.getElementById('dropoffLat').value || '31.95');
-      const dropoff_lng = parseFloat(document.getElementById('dropoffLng').value || '35.91');
-      const mode = document.getElementById('dispatchMode').value;
-
-      const { data: room } = await supabase.from('rooms').select('*').eq('id', room_id).single();
-      const { data: drivers } = await supabase.from('profiles').select('*').eq('role', 'driver').eq('room_code', room.room_code);
-
-      let chosenDriverId = null;
-      if (drivers && drivers.length > 0) {
-        if (mode === 'near_home') {
-          drivers.sort((a, b) => dist(a.home_lat, a.home_lng, dropoff_lat, dropoff_lng) - dist(b.home_lat, b.home_lng, dropoff_lat, dropoff_lng));
-          chosenDriverId = drivers[0].id;
-        } else if (mode === 'near_company_far_home') {
-          const cLat = room.company_lat ?? 31.95;
-          const cLng = room.company_lng ?? 35.91;
-          drivers.sort((a, b) => dist(b.home_lat, b.home_lng, cLat, cLng) - dist(a.home_lat, a.home_lng, cLat, cLng));
-          chosenDriverId = drivers[0].id;
-        } else {
-          chosenDriverId = drivers[0].id;
-        }
+    function updateSbBadge() {
+      const badge = document.getElementById('envBadge');
+      const status = document.getElementById('sbStatus');
+      if (state.sbUrl && state.sbKey) {
+        badge.textContent = 'مربوط بمشروع Supabase • جاهز للمزامنة';
+        status.textContent = `تم ضبط الرابط: ${state.sbUrl} — تأكد من تفعيل مزود Google في Authentication > Providers داخل مشروع MVP.`;
+      } else {
+        badge.textContent = 'وضع تجريبي محلي • جاهز لربط Supabase';
+        status.textContent = 'غير متصل بقاعدة بيانات حية بعد — يعمل حالياً بالذاكرة المحلية للمتصفح.';
       }
+    }
 
-      const { error } = await supabase.from('orders').insert({
-        room_id, driver_id: chosenDriverId, title,
-        status: chosenDriverId ? 'assigned' : 'pending',
-        dropoff_lat, dropoff_lng
-      });
-      if (error) return setStatus('خطأ إضافة الطلب: ' + error.message);
-      setStatus('تم إضافة الطلب وتوزيعه بنجاح.');
-      await refreshManagerData();
-    };
+    function renderWorkspace() {
+      const roleLabel = state.role === 'manager' ? 'إدارة / مشرف (متابعة عامة)' : 'مندوب ميداني';
+      document.getElementById('activeUserTitle').textContent = `${state.name} — ${roleLabel}`;
+      document.getElementById('activeCompanyInfo').textContent =
+        state.role === 'manager' ? 'صلاحية الإشراف العام' : `الشركة المرتبطة بالكود: ${state.companyCode || 'غير محدد'}`;
+      updateCoordsText();
+      initMap();
+      renderOrders();
+      updateBreakTimer();
+    }
 
-    window.refreshManagerData = async () => {
-      const { data: rooms } = await supabase.from('rooms').select('*').eq('manager_id', currentUser.id);
-      const sel = document.getElementById('selectedRoomId');
-      sel.innerHTML = '';
-      (rooms || []).forEach(r => {
-        const opt = document.createElement('option');
-        opt.value = r.id;
-        opt.textContent = `${r.room_code} (استراحة ${r.break_minutes} د)`;
-        sel.appendChild(opt);
-      });
-      document.getElementById('roomsList').innerHTML = (rooms || []).map(r => `<div>كود الغرفة: <b>${r.room_code}</b> — استراحة: ${r.break_minutes} دقيقة</div>`).join('') || 'لا توجد غرف بعد.';
-
-      const codes = (rooms || []).map(r => r.room_code);
-      const roomIds = (rooms || []).map(r => r.id);
-      const { data: locs } = codes.length ? await supabase.from('driver_locations').select('*').in('room_code', codes) : { data: [] };
-      const { data: orders } = roomIds.length ? await supabase.from('orders').select('*').in('room_id', roomIds) : { data: [] };
-
-      const locHtml = (locs || []).map(l => `<div>مندوب (${l.room_code}): ${l.is_sharing ? 'مفعل' : 'متوقف'} — ${Number(l.lat).toFixed(4)}, ${Number(l.lng).toFixed(4)}</div>`).join('') || 'لا توجد مواقع مفعّلة.';
-      const ordHtml = (orders || []).map(o => `<div>طلب: <b>${o.title}</b> — الحالة: <b>${o.status}</b></div>`).join('') || 'لا توجد طلبات.';
-      document.getElementById('managerLiveView').innerHTML = `<div><b>مواقع المناديب:</b>${locHtml}</div><hr/><div><b>الطلبات:</b>${ordHtml}</div>`;
-    };
-
-    window.joinRoomAndShareGPS = async () => {
-      const room_code = document.getElementById('activeRoomCode').value.trim().toUpperCase();
-      if (!room_code) return setStatus('أدخل كود الغرفة أولاً.');
-      await supabase.from('profiles').update({ room_code }).eq('id', currentUser.id);
-      captureLocation();
-      stopGPS();
-      gpsTimer = setInterval(async () => {
-        await supabase.from('driver_locations').upsert({
-          driver_id: currentUser.id, room_code,
-          lat: coords.lat, lng: coords.lng, is_sharing: true,
-          updated_at: new Date().toISOString()
-        });
-      }, 10000);
-      setStatus(`تم الدخول للغرفة ${room_code} وتفعيل مشاركة الموقع.`);
-      await refreshDriverOrders();
-    };
-
-    window.stopGPS = async () => {
-      if (gpsTimer) clearInterval(gpsTimer);
-      if (currentUser) {
-        await supabase.from('driver_locations').update({ is_sharing: false }).eq('driver_id', currentUser.id);
-      }
-      setStatus('تم إيقاف مشاركة الموقع.');
-    };
-
-    window.refreshDriverOrders = async () => {
-      const { data: orders } = await supabase.from('orders').select('*').eq('driver_id', currentUser.id);
-      const list = orders || [];
-      list.forEach(o => {
-        if (!knownOrderIds.has(o.id)) {
-          knownOrderIds.add(o.id);
-          setStatus(`رسالة طلب جديد: ${o.title}`);
-        }
-      });
-      const todayCount = list.length;
-      document.getElementById('driverOrdersView').innerHTML =
-        `<div><b>عدد طلبات اليوم:</b> ${todayCount}</div><hr/>` +
-        (list.map(o => `<div style="margin-bottom:8px;"><b>${o.title}</b> — الحالة: ${o.status} <button class="primary" style="flex:0 0 auto;padding:6px 10px;" onclick="completeOrder('${o.id}','${o.room_id}')">تم التوصيل</button></div>`).join('') || 'لا توجد طلبات مسندة اليوم.');
-    };
-
-    window.completeOrder = async (orderId, roomId) => {
-      const { data: room } = await supabase.from('rooms').select('break_minutes').eq('id', roomId).single();
-      const mins = Math.max(10, room?.break_minutes || 10);
-      const breakUntil = new Date(Date.now() + mins * 60000).toISOString();
-      await supabase.from('orders').update({ status: 'delivered', last_break_until: breakUntil }).eq('id', orderId);
-      setStatus(`تم تسليم الطلب! استراحة إلزامية ${mins} دقيقة قبل الطلب التالي.`);
-      await refreshDriverOrders();
-    };
+    loadSaved();
+    autofillForm();
+    setInterval(() => {
+      updateBreakTimer();
+      renderOrders();
+    }, 1000);
   </script>
 </body>
 </html>
