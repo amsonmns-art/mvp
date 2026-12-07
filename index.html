@@ -450,7 +450,7 @@
 
         <div class="road-scene">
           <span>🚚 متابعة المسارات والميدان</span>
-          <span id="envBadge">وضع تجريبي • جاهز لـ Supabase</span>
+          <span id="envBadge">مربوط بمشروع MVP على Supabase</span>
         </div>
       </div>
     </div>
@@ -497,11 +497,11 @@
 
       <div class="card" style="margin-top:12px;">
         <h3 style="margin:0 0 6px; font-size:16px;">إعدادات الربط الحي بـ Supabase (مشروع MVP)</h3>
-        <p class="muted">اربط مشروعك لتخزين البيانات في الجداول (<code>companies</code>, <code>profiles</code>, <code>orders</code>, <code>rooms</code>, <code>driver_locations</code>, <code>activity_logs</code>) وتفعيل Google.</p>
+        <p class="muted">مضبوط على مشروع <code>MVP</code> وجداول (<code>companies</code>, <code>profiles</code>, <code>orders</code>, <code>rooms</code>, <code>driver_locations</code>, <code>activity_logs</code>) وجاهز لمصادقة Google.</p>
         <input id="sbUrl" class="field" type="text" placeholder="Supabase Project URL" />
-        <input id="sbKey" class="field" type="text" placeholder="Supabase anon public key" />
+        <input id="sbKey" class="field" type="text" placeholder="Supabase anon / publishable key" />
         <button class="act b-gray" style="width:100%;" onclick="saveSupabaseConfig()">حفظ إعدادات الربط</button>
-        <div class="notice" id="sbStatus">غير متصل بقاعدة بيانات حية بعد — يعمل حالياً بالذاكرة المحلية للمتصفح.</div>
+        <div class="notice" id="sbStatus">تم تحميل إعدادات مشروع MVP بنجاح.</div>
       </div>
     </div>
   </div>
@@ -509,7 +509,9 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const BREAK_SECONDS = 10 * 60;
-    const STORAGE_KEY = 'mvp_login_ui_v1';
+    const STORAGE_KEY = 'mvp_login_ui_v2';
+    const DEFAULT_SB_URL = 'https://jnbnxncuzvnywayexxte.supabase.co';
+    const DEFAULT_SB_KEY = 'sb_publishable__9i8Y6Y20JN6iF3SFqOzIg_3KjOlslJ';
 
     let state = {
       role: 'courier',
@@ -521,8 +523,8 @@
       lat: 31.9539,
       lng: 35.9106,
       breakUntil: 0,
-      sbUrl: '',
-      sbKey: '',
+      sbUrl: DEFAULT_SB_URL,
+      sbKey: DEFAULT_SB_KEY,
       orders: [
         { id: 1, title: 'طلب #101 — دوار الواحة', delivered: true },
         { id: 2, title: 'طلب #102 — طريق المطار', delivered: false },
@@ -535,7 +537,11 @@
     function loadSaved() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) state = { ...state, ...JSON.parse(raw) };
+        if (raw) {
+          state = { ...state, ...JSON.parse(raw) };
+        }
+        if (!state.sbUrl) state.sbUrl = DEFAULT_SB_URL;
+        if (!state.sbKey) state.sbKey = DEFAULT_SB_KEY;
       } catch (e) {}
     }
 
@@ -551,8 +557,8 @@
       if (state.companyCode) document.getElementById('companyCode').value = state.companyCode;
       if (state.lat) document.getElementById('latInput').value = Number(state.lat).toFixed(6);
       if (state.lng) document.getElementById('lngInput').value = Number(state.lng).toFixed(6);
-      if (state.sbUrl) document.getElementById('sbUrl').value = state.sbUrl;
-      if (state.sbKey) document.getElementById('sbKey').value = state.sbKey;
+      document.getElementById('sbUrl').value = state.sbUrl || DEFAULT_SB_URL;
+      document.getElementById('sbKey').value = state.sbKey || DEFAULT_SB_KEY;
       document.getElementById('rememberMe').checked = Boolean(state.rememberMe);
       updateRoleTabs();
       updateCompanyCodeVisibility();
@@ -627,12 +633,9 @@
     });
 
     function loginWithGoogle() {
-      if (!state.sbUrl || !state.sbKey) {
-        alert('لتفعيل تسجيل الدخول الفعلي عبر Google وSupabase، أضف Supabase Project URL و anon key في قسم إعدادات الربط وفعّل مزود Google في مشروع MVP.');
-        return;
-      }
+      const urlToUse = (state.sbUrl || DEFAULT_SB_URL).replace(/\/$/, '');
       const redirectTo = window.location.origin + window.location.pathname;
-      const authUrl = `${state.sbUrl.replace(/\/$/, '')}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
+      const authUrl = `${urlToUse}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
       window.location.href = authUrl;
     }
 
@@ -781,23 +784,19 @@
     }
 
     function saveSupabaseConfig() {
-      state.sbUrl = document.getElementById('sbUrl').value.trim();
-      state.sbKey = document.getElementById('sbKey').value.trim();
+      state.sbUrl = (document.getElementById('sbUrl').value || DEFAULT_SB_URL).trim();
+      state.sbKey = (document.getElementById('sbKey').value || DEFAULT_SB_KEY).trim();
       saveState();
       updateSbBadge();
-      alert('تم حفظ إعدادات مشروع Supabase.');
+      alert('تم حفظ إعدادات مشروع MVP على Supabase.');
     }
 
     function updateSbBadge() {
       const badge = document.getElementById('envBadge');
       const status = document.getElementById('sbStatus');
-      if (state.sbUrl && state.sbKey) {
-        badge.textContent = 'مربوط بـ Supabase';
-        status.textContent = `تم حفظ الرابط: ${state.sbUrl} — فعّل مزود Google في Authentication > Providers داخل مشروع MVP.`;
-      } else {
-        badge.textContent = 'وضع تجريبي • جاهز لـ Supabase';
-        status.textContent = 'غير متصل بقاعدة بيانات حية بعد — يعمل حالياً بالذاكرة المحلية للمتصفح.';
-      }
+      const activeUrl = state.sbUrl || DEFAULT_SB_URL;
+      badge.textContent = 'مربوط بمشروع MVP على Supabase';
+      status.textContent = `المشروع النشط: ${activeUrl} — فعّل مزود Google في Authentication > Providers وأضف https://amsonmns-art.github.io/mvp/ في Redirect URLs.`;
     }
 
     function renderWorkspace() {
