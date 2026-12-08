@@ -18,6 +18,7 @@
       --border: #dbe6f3;
       --green: #15803d;
       --amber: #b45309;
+      --red: #b91c1c;
     }
     * { box-sizing: border-box; }
     body {
@@ -41,7 +42,7 @@
       box-shadow: 0 16px 40px rgba(11, 45, 107, 0.12);
     }
 
-    /* واجهة الدخول الرئيسية (بطاقتان: يمنى للنموذج، يسرى للهوية والشاحنات) */
+    /* واجهة الدخول الرئيسية */
     .auth-split {
       display: grid;
       grid-template-columns: 1fr;
@@ -124,7 +125,7 @@
       position: relative;
       margin-bottom: 10px;
     }
-    .input-group input {
+    .input-group input, .input-group select, select.field {
       width: 100%;
       padding: 11px 14px;
       border: 1.5px solid #cbd5e1;
@@ -133,7 +134,7 @@
       background: #ffffff;
       color: var(--text);
     }
-    .input-group input:focus {
+    .input-group input:focus, select.field:focus {
       outline: none;
       border-color: var(--blue-bright);
     }
@@ -188,7 +189,7 @@
       color: var(--navy);
     }
 
-    /* البطاقة اليسرى: الهوية + الشعار + الشاحنات */
+    /* البطاقة اليسرى */
     .hero-panel {
       position: relative;
       border-radius: 18px;
@@ -278,15 +279,16 @@
     button.act {
       border: 0;
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 9px 13px;
       font-weight: 700;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 12px;
     }
     .b-green { background: var(--green); color: #fff; }
     .b-blue { background: var(--blue-bright); color: #fff; }
     .b-gray { background: #e2e8f0; color: var(--text); }
     .b-amber { background: var(--amber); color: #fff; }
+    .b-red { background: var(--red); color: #fff; }
     .b-dark { background: #1e293b; color: #fff; }
     #map {
       height: 290px;
@@ -296,7 +298,7 @@
       margin-top: 8px;
       z-index: 1;
     }
-    .order-item {
+    .order-item, .courier-item {
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
@@ -304,12 +306,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
       background: #f8fafc;
     }
-    .tag { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .tag { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
     .tag-done { background: #dcfce7; color: var(--green); }
     .tag-wait { background: #fef3c7; color: var(--amber); }
+    .tag-removed { background: #fee2e2; color: var(--red); }
     .break-box {
       background: #fffbeb;
       border: 1px solid #fde68a;
@@ -328,6 +332,16 @@
       border-radius: 10px;
       font-size: 12px;
       margin-top: 8px;
+    }
+    .warn-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
     }
     .hidden { display: none; }
     .muted { color: var(--muted); font-size: 12px; }
@@ -356,9 +370,8 @@
       <div class="notice" id="permStatus">بانتظار موافقتك للدخول وتفعيل الموقع.</div>
     </div>
 
-    <!-- واجهة الدخول المزدوجة على نمط التصميم المطلوب -->
+    <!-- واجهة الدخول المزدوجة -->
     <div class="auth-split hidden" id="authCard">
-      <!-- البطاقة اليمنى: نموذج الدخول -->
       <div class="form-panel">
         <div class="brand-logo">
           <svg class="chain-svg" viewBox="0 0 80 44" fill="none">
@@ -415,7 +428,6 @@
         <div class="footer-slogan">معاً .. نحو منظومة أكثر ترابطاً</div>
       </div>
 
-      <!-- البطاقة اليسرى: الشعار + الرسالة + المحاور + الميدان -->
       <div class="hero-panel">
         <div class="hero-top">
           <div class="brand-logo">
@@ -468,6 +480,8 @@
         </div>
       </div>
 
+      <div id="membershipNoticeBox" class="warn-box hidden"></div>
+
       <div id="changeCompanyPanel" class="card hidden" style="margin-bottom:12px;">
         <div class="row" style="margin-bottom:0;">
           <input id="newCompanyCode" type="text" placeholder="أدخل كود الشركة الجديدة" style="flex:1; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px;" />
@@ -486,13 +500,23 @@
         </div>
 
         <div class="card">
-          <h3 style="margin:0 0 8px; font-size:16px;">طلبات المندوب</h3>
+          <h3 style="margin:0 0 8px; font-size:16px;">الطلبيات والنقل</h3>
           <div class="row">
             <input id="newOrderTitle" type="text" placeholder="رقم أو عنوان طلب جديد..." style="flex:1; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px;" />
             <button class="act b-green" onclick="addOrder()">إضافة</button>
           </div>
           <div id="ordersList"></div>
         </div>
+      </div>
+
+      <!-- قسم إدارة المناديب للمدير (طرد وإعادة بدون كشف بياناتهم لبعضهم) -->
+      <div class="card hidden" id="managerCouriersPanel" style="margin-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <h3 style="margin:0; font-size:16px;">إدارة مناديب الشركة (طرد / إعادة)</h3>
+          <button class="act b-blue" onclick="refreshCouriersFromSupabase()">تحديث القائمة</button>
+        </div>
+        <p class="muted" style="margin-top:0;">يتم فصل المندوب أو إعادته بتحديث حالة العضوية والشركة في <code>profiles</code> دون حذف حسابه الشخصي ودون كشف بيانات المناديب لبعضهم.</p>
+        <div id="couriersList"></div>
       </div>
 
       <div class="card" style="margin-top:12px;">
@@ -509,15 +533,19 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const BREAK_SECONDS = 10 * 60;
-    const STORAGE_KEY = 'mvp_login_ui_v2';
+    const STORAGE_KEY = 'mvp_login_ui_v3';
     const DEFAULT_SB_URL = 'https://jnbnxncuzvnywayexxte.supabase.co';
     const DEFAULT_SB_KEY = 'sb_publishable__9i8Y6Y20JN6iF3SFqOzIg_3KjOlslJ';
 
     let state = {
+      userId: null,
+      accessToken: null,
       role: 'courier',
       name: '',
       email: '',
       companyCode: '',
+      companyId: null,
+      membershipStatus: 'active',
       companyLinkedOnce: false,
       rememberMe: true,
       lat: 31.9539,
@@ -526,10 +554,11 @@
       sbUrl: DEFAULT_SB_URL,
       sbKey: DEFAULT_SB_KEY,
       orders: [
-        { id: 1, title: 'طلب #101 — دوار الواحة', delivered: true },
-        { id: 2, title: 'طلب #102 — طريق المطار', delivered: false },
-        { id: 3, title: 'طلب #103 — ماركا', delivered: false }
-      ]
+        { id: 1, title: 'طلب #101 — دوار الواحة', delivered: true, assignee: 'المندوب الحالي' },
+        { id: 2, title: 'طلب #102 — طريق المطار', delivered: false, assignee: 'المندوب الحالي' },
+        { id: 3, title: 'طلب #103 — ماركا', delivered: false, assignee: 'المندوب الحالي' }
+      ],
+      couriers: []
     };
 
     let map, marker;
@@ -548,6 +577,107 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function sbHeaders(extra = {}) {
+      const token = state.accessToken || state.sbKey || DEFAULT_SB_KEY;
+      return {
+        'apikey': state.sbKey || DEFAULT_SB_KEY,
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        ...extra
+      };
+    }
+
+    async function sbFetch(path, options = {}) {
+      const base = (state.sbUrl || DEFAULT_SB_URL).replace(/\/$/, '');
+      const res = await fetch(`${base}${path}`, {
+        ...options,
+        headers: sbHeaders(options.headers || {})
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || `HTTP ${res.status}`);
+      }
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
+    }
+
+    function parseOAuthSessionFromUrl() {
+      const hash = window.location.hash || '';
+      const search = window.location.search || '';
+      const params = new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash);
+      const qParams = new URLSearchParams(search);
+      const accessToken = params.get('access_token') || qParams.get('access_token');
+      if (!accessToken) return null;
+
+      try {
+        const payload = JSON.parse(atob(accessToken.split('.')[1]));
+        const meta = payload.user_metadata || {};
+        return {
+          accessToken,
+          userId: payload.sub,
+          email: payload.email || meta.email || '',
+          name: meta.full_name || meta.name || (payload.email ? payload.email.split('@')[0] : 'مستخدم Google')
+        };
+      } catch (e) {
+        return { accessToken };
+      }
+    }
+
+    async function syncProfileWithSupabase(sessionInfo) {
+      if (!sessionInfo || !sessionInfo.userId) return;
+      state.userId = sessionInfo.userId;
+      state.accessToken = sessionInfo.accessToken;
+      if (sessionInfo.email) state.email = sessionInfo.email;
+      if (sessionInfo.name && !state.name) state.name = sessionInfo.name;
+
+      try {
+        const rows = await sbFetch(`/rest/v1/profiles?id=eq.${encodeURIComponent(state.userId)}&select=*`);
+        if (Array.isArray(rows) && rows.length > 0) {
+          const prof = rows[0];
+          state.role = prof.role || state.role || 'courier';
+          state.name = prof.full_name || state.name || 'مستخدم';
+          state.email = prof.email || state.email || '';
+          state.companyId = prof.company_id || state.companyId || null;
+          state.membershipStatus = prof.membership_status || 'active';
+          if (prof.company_id) {
+            state.companyCode = state.companyCode || String(prof.company_id).slice(0, 8);
+            state.companyLinkedOnce = true;
+          }
+        } else {
+          await sbFetch('/rest/v1/profiles', {
+            method: 'POST',
+            headers: { 'Prefer': 'return=representation' },
+            body: JSON.stringify([{
+              id: state.userId,
+              email: state.email || null,
+              full_name: state.name || 'مستخدم',
+              role: state.role || 'courier',
+              company_id: state.companyId || null,
+              membership_status: 'active'
+            }])
+          });
+        }
+        saveState();
+      } catch (err) {
+        console.warn('Profile sync notice:', err.message);
+      }
+    }
+
+    async function logActivity(actionType, details = {}) {
+      if (!state.userId) return;
+      try {
+        await sbFetch('/rest/v1/activity_logs', {
+          method: 'POST',
+          body: JSON.stringify([{
+            actor_id: state.userId,
+            company_id: state.companyId || null,
+            action: actionType,
+            metadata: details
+          }])
+        });
       } catch (e) {}
     }
 
@@ -572,7 +702,7 @@
 
     function updateCompanyCodeVisibility() {
       const box = document.getElementById('companyCodeBox');
-      if (state.role === 'manager' || (state.companyLinkedOnce && state.companyCode)) {
+      if (state.role === 'manager' || (state.companyLinkedOnce && state.companyCode && state.membershipStatus !== 'removed')) {
         box.classList.add('hidden');
       } else {
         box.classList.remove('hidden');
@@ -584,6 +714,20 @@
       updateRoleTabs();
       updateCompanyCodeVisibility();
       saveState();
+    }
+
+    function showAuthScreen() {
+      document.getElementById('permissionGate').classList.add('hidden');
+      document.getElementById('workspace').classList.add('hidden');
+      document.getElementById('authCard').classList.remove('hidden');
+      autofillForm();
+    }
+
+    function showWorkspaceScreen() {
+      document.getElementById('permissionGate').classList.add('hidden');
+      document.getElementById('authCard').classList.add('hidden');
+      document.getElementById('workspace').classList.remove('hidden');
+      renderWorkspace();
     }
 
     function requestAutoLocation(onDone) {
@@ -620,16 +764,20 @@
 
     document.getElementById('btnAllowEntry').addEventListener('click', () => {
       requestAutoLocation(() => {
-        document.getElementById('permissionGate').classList.add('hidden');
-        document.getElementById('authCard').classList.remove('hidden');
-        autofillForm();
+        if (state.accessToken && state.userId) {
+          showWorkspaceScreen();
+        } else {
+          showAuthScreen();
+        }
       });
     });
 
     document.getElementById('btnManualLoc').addEventListener('click', () => {
-      document.getElementById('permissionGate').classList.add('hidden');
-      document.getElementById('authCard').classList.remove('hidden');
-      autofillForm();
+      if (state.accessToken && state.userId) {
+        showWorkspaceScreen();
+      } else {
+        showAuthScreen();
+      }
     });
 
     function loginWithGoogle() {
@@ -639,7 +787,7 @@
       window.location.href = authUrl;
     }
 
-    function enterWorkspace() {
+    async function enterWorkspace() {
       const nameVal = document.getElementById('userName').value.trim();
       const emailVal = document.getElementById('userEmail').value.trim();
       const codeVal = document.getElementById('companyCode').value.trim();
@@ -651,8 +799,8 @@
         alert('يرجى إدخال الاسم.');
         return;
       }
-      if (state.role === 'courier' && !state.companyLinkedOnce && !codeVal) {
-        alert('يرجى إدخال كود الشركة عند التسجيل الأول.');
+      if (state.role === 'courier' && (!state.companyLinkedOnce || state.membershipStatus === 'removed') && !codeVal) {
+        alert('يرجى إدخال كود الشركة عند التسجيل الأول أو بعد تغيير الشركة.');
         return;
       }
 
@@ -662,27 +810,40 @@
       if (codeVal) {
         state.companyCode = codeVal;
         state.companyLinkedOnce = true;
+        state.membershipStatus = 'active';
       }
       if (!Number.isNaN(latVal)) state.lat = latVal;
       if (!Number.isNaN(lngVal)) state.lng = lngVal;
 
+      if (state.userId) {
+        try {
+          await sbFetch(`/rest/v1/profiles?id=eq.${encodeURIComponent(state.userId)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              full_name: state.name,
+              email: state.email || null,
+              role: state.role,
+              membership_status: state.membershipStatus
+            })
+          });
+        } catch (e) {}
+      }
+
       saveState();
-      document.getElementById('authCard').classList.add('hidden');
-      document.getElementById('workspace').classList.remove('hidden');
-      renderWorkspace();
+      showWorkspaceScreen();
     }
 
     function logoutUser() {
-      document.getElementById('workspace').classList.add('hidden');
-      document.getElementById('authCard').classList.remove('hidden');
-      autofillForm();
+      state.accessToken = null;
+      saveState();
+      showAuthScreen();
     }
 
     function toggleChangeCompany() {
       document.getElementById('changeCompanyPanel').classList.toggle('hidden');
     }
 
-    function applyNewCompany() {
+    async function applyNewCompany() {
       const nextCode = document.getElementById('newCompanyCode').value.trim();
       if (!nextCode) {
         alert('أدخل كود الشركة الجديدة.');
@@ -690,6 +851,18 @@
       }
       state.companyCode = nextCode;
       state.companyLinkedOnce = true;
+      state.membershipStatus = 'active';
+      if (state.userId) {
+        try {
+          await sbFetch(`/rest/v1/profiles?id=eq.${encodeURIComponent(state.userId)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              membership_status: 'active'
+            })
+          });
+          await logActivity('courier_company_updated', { company_code: nextCode });
+        } catch (e) {}
+      }
       saveState();
       document.getElementById('changeCompanyPanel').classList.add('hidden');
       document.getElementById('newCompanyCode').value = '';
@@ -716,16 +889,28 @@
         `الإحداثيات: ${Number(state.lat).toFixed(6)}, ${Number(state.lng).toFixed(6)}`;
     }
 
+    function getAvailableCourierOptions() {
+      const activeNames = (state.couriers || [])
+        .filter(c => c.membership_status !== 'removed')
+        .map(c => c.full_name || `مندوب #${String(c.id).slice(0, 5)}`);
+      const base = [state.name || 'المندوب الحالي', 'مندوب 2', 'مندوب 3', ...activeNames];
+      return [...new Set(base.filter(Boolean))];
+    }
+
     function renderOrders() {
       const list = document.getElementById('ordersList');
       const onBreak = state.breakUntil > Date.now();
+      const isRemovedCourier = state.role === 'courier' && state.membershipStatus === 'removed';
+      const options = getAvailableCourierOptions();
       list.innerHTML = '';
+
       state.orders.forEach((ord) => {
         const div = document.createElement('div');
         div.className = 'order-item';
 
+        const currentAssignee = ord.assignee || (state.name || 'المندوب الحالي');
         const info = document.createElement('div');
-        info.innerHTML = `<strong>${ord.title}</strong><div class="muted">${ord.delivered ? 'تم تسليمه' : 'لم يتم تسليمه'}</div>`;
+        info.innerHTML = `<strong>${ord.title}</strong><div class="muted">${ord.delivered ? 'تم تسليمه' : 'لم يتم تسليمه'} • المسند إليه: ${currentAssignee}</div>`;
 
         const badge = document.createElement('span');
         badge.className = `tag ${ord.delivered ? 'tag-done' : 'tag-wait'}`;
@@ -734,7 +919,7 @@
         const btn = document.createElement('button');
         btn.className = ord.delivered ? 'act b-gray' : 'act b-green';
         btn.textContent = ord.delivered ? 'إلغاء' : 'تسليم';
-        btn.disabled = !ord.delivered && onBreak;
+        btn.disabled = isRemovedCourier || (!ord.delivered && onBreak);
         btn.onclick = () => {
           if (!ord.delivered) {
             ord.delivered = true;
@@ -750,7 +935,32 @@
         const right = document.createElement('div');
         right.style.display = 'flex';
         right.style.alignItems = 'center';
+        right.style.flexWrap = 'wrap';
         right.style.gap = '6px';
+
+        if (state.role === 'manager' && !ord.delivered) {
+          const sel = document.createElement('select');
+          sel.style.padding = '7px 8px';
+          sel.style.borderRadius = '8px';
+          sel.style.border = '1px solid #cbd5e1';
+          sel.style.fontSize = '12px';
+          options.forEach((optName) => {
+            const o = document.createElement('option');
+            o.value = optName;
+            o.textContent = `نقل إلى: ${optName}`;
+            if (optName === currentAssignee) o.selected = true;
+            sel.appendChild(o);
+          });
+          sel.onchange = async () => {
+            const prev = ord.assignee;
+            ord.assignee = sel.value;
+            saveState();
+            renderOrders();
+            await logActivity('order_transferred', { order_id: ord.id, from: prev, to: ord.assignee });
+          };
+          right.appendChild(sel);
+        }
+
         right.appendChild(badge);
         right.appendChild(btn);
 
@@ -764,10 +974,97 @@
       const inp = document.getElementById('newOrderTitle');
       const title = inp.value.trim();
       if (!title) return;
-      state.orders.unshift({ id: Date.now(), title, delivered: false });
+      state.orders.unshift({
+        id: Date.now(),
+        title,
+        delivered: false,
+        assignee: state.name || 'المندوب الحالي'
+      });
       inp.value = '';
       saveState();
       renderOrders();
+    }
+
+    async function refreshCouriersFromSupabase() {
+      if (state.role !== 'manager') return;
+      try {
+        let query = '/rest/v1/profiles?role=eq.courier&select=id,full_name,role,company_id,membership_status';
+        if (state.companyId) {
+          query += `&company_id=eq.${encodeURIComponent(state.companyId)}`;
+        }
+        const rows = await sbFetch(query);
+        if (Array.isArray(rows) && rows.length > 0) {
+          state.couriers = rows;
+          saveState();
+        }
+      } catch (e) {}
+      renderCouriersPanel();
+    }
+
+    async function setCourierMembership(courierId, nextStatus) {
+      const target = state.couriers.find(c => String(c.id) === String(courierId));
+      if (!target) return;
+
+      const updatedCompanyId = nextStatus === 'removed' ? null : (state.companyId || target.company_id || null);
+      target.membership_status = nextStatus;
+      target.company_id = updatedCompanyId;
+
+      if (state.userId) {
+        try {
+          await sbFetch(`/rest/v1/profiles?id=eq.${encodeURIComponent(courierId)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              membership_status: nextStatus,
+              company_id: updatedCompanyId
+            })
+          });
+          await logActivity(nextStatus === 'removed' ? 'courier_removed' : 'courier_restored', {
+            courier_id: courierId,
+            membership_status: nextStatus
+          });
+        } catch (err) {
+          console.warn('Membership update warning:', err.message);
+        }
+      }
+
+      saveState();
+      renderCouriersPanel();
+      renderOrders();
+    }
+
+    function renderCouriersPanel() {
+      const panel = document.getElementById('managerCouriersPanel');
+      const list = document.getElementById('couriersList');
+      if (state.role !== 'manager') {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+      list.innerHTML = '';
+
+      if (!Array.isArray(state.couriers) || state.couriers.length === 0) {
+        list.innerHTML = '<div class="muted">لا يوجد مناديب مرتبطون حالياً في جدول profiles.</div>';
+        return;
+      }
+
+      state.couriers.forEach((c, idx) => {
+        const isRemoved = c.membership_status === 'removed';
+        const displayLabel = c.full_name || `مندوب #${idx + 1}`;
+        const row = document.createElement('div');
+        row.className = 'courier-item';
+
+        const left = document.createElement('div');
+        left.innerHTML = `<strong>${displayLabel}</strong> <span class="tag ${isRemoved ? 'tag-removed' : 'tag-done'}">${isRemoved ? 'مفصول / مطرود' : 'نشط'}</span>`;
+
+        const btn = document.createElement('button');
+        btn.className = isRemoved ? 'act b-green' : 'act b-red';
+        btn.textContent = isRemoved ? 'إعادة المندوب' : 'طرد المندوب';
+        btn.onclick = () => setCourierMembership(c.id, isRemoved ? 'active' : 'removed');
+
+        row.appendChild(left);
+        row.appendChild(btn);
+        list.appendChild(row);
+      });
     }
 
     function updateBreakTimer() {
@@ -801,21 +1098,54 @@
 
     function renderWorkspace() {
       const roleText = state.role === 'manager' ? 'حساب الإدارة (متابعة عامة)' : 'حساب الموظف / المندوب';
-      document.getElementById('activeUserTitle').textContent = `${state.name} — ${roleText}`;
+      document.getElementById('activeUserTitle').textContent = `${state.name || 'مستخدم'} — ${roleText}`;
       document.getElementById('activeCompanyInfo').textContent =
-        state.role === 'manager' ? 'صلاحية المتابعة العامة' : `كود الشركة: ${state.companyCode || 'غير محدد'}`;
+        state.role === 'manager'
+          ? 'صلاحية المتابعة العامة وإدارة المناديب والطلبيات'
+          : `كود الشركة: ${state.companyCode || 'غير محدد'} | الحالة: ${state.membershipStatus === 'removed' ? 'مفصول' : 'نشط'}`;
+
+      const noticeBox = document.getElementById('membershipNoticeBox');
+      if (state.role === 'courier' && state.membershipStatus === 'removed') {
+        noticeBox.classList.remove('hidden');
+        noticeBox.textContent = 'تم فصل عضويتك من الشركة الحالية (حسابك الشخصي محفوظ دون حذف). يمكنك إدخال كود شركة جديدة عبر زر "تغيير الشركة".';
+      } else {
+        noticeBox.classList.add('hidden');
+      }
+
       updateCoordsText();
       initMap();
       renderOrders();
+      renderCouriersPanel();
+      if (state.role === 'manager') refreshCouriersFromSupabase();
       updateBreakTimer();
     }
 
-    loadSaved();
-    autofillForm();
-    setInterval(() => {
-      updateBreakTimer();
-      renderOrders();
-    }, 1000);
+    (async function bootApp() {
+      loadSaved();
+      autofillForm();
+
+      const oauthSession = parseOAuthSessionFromUrl();
+      if (oauthSession && oauthSession.accessToken) {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+        }
+        await syncProfileWithSupabase(oauthSession);
+        showWorkspaceScreen();
+      } else if (state.accessToken && state.userId) {
+        await syncProfileWithSupabase({
+          accessToken: state.accessToken,
+          userId: state.userId,
+          email: state.email,
+          name: state.name
+        });
+        showWorkspaceScreen();
+      }
+
+      setInterval(() => {
+        updateBreakTimer();
+        renderOrders();
+      }, 1000);
+    })();
   </script>
 </body>
 </html>
