@@ -3,118 +3,166 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MVP | Fleet & Dispatch Management Platform</title>
+  <title>MVP | One Platform Uniting Management & Staff</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --navy: #0F294A;
-      --navy-dark: #09192F;
-      --blue: #1D6FE8;
-      --cyan-glow: #38E8FF;
-      --bg: #F4F7FB;
-      --card: #FFFFFF;
-      --border: #DCE4EF;
+      --navy: #0B2559;
+      --navy-2: #12357A;
+      --blue: #165DFF;
+      --blue-bright: #2563EB;
+      --blue-soft: #EBF2FF;
+      --bg-grad: linear-gradient(120deg, #E8F0FF 0%, #F7FAFF 45%, #DCE8FF 100%);
+      --card: rgba(255, 255, 255, 0.96);
+      --border: #D6E2F5;
       --text: #0F172A;
-      --muted: #5B6B82;
-      --success: #0D9488;
-      --warning: #D97706;
+      --muted: #5A6B85;
+      --success: #0F9D7A;
       --danger: #DC2626;
+      --warning: #D97706;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Inter", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      font-family: "Inter", system-ui, sans-serif;
+      background: var(--bg-grad);
       color: var(--text);
       min-height: 100vh;
     }
     .hidden { display: none !important; }
 
-    /* Auth Screen */
-    .auth-wrapper {
+    /* Hero / Auth Shell matching MVP blue-white layout */
+    .hero-shell {
       min-height: 100vh;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: linear-gradient(135deg, var(--navy-dark), var(--navy) 60%, #153E75);
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 28px;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(22, 93, 255, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 75%, rgba(11, 37, 89, 0.14), transparent 48%),
+        linear-gradient(135deg, #F4F8FF 0%, #E3EEFF 55%, #D3E3FF 100%);
     }
-    .auth-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--card);
-      border-radius: 20px;
-      padding: 28px;
-      box-shadow: 0 20px 50px rgba(9, 25, 47, 0.35);
-    }
-    .brand-box {
-      text-align: center;
-      margin-bottom: 22px;
-    }
-    .brand-logo {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 10px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, var(--navy), var(--blue));
-      color: #fff;
+    .hero-top {
       display: flex;
+      justify-content: flex-end;
       align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      font-weight: 800;
-      box-shadow: 0 8px 20px rgba(29, 111, 232, 0.3);
+      gap: 10px;
     }
-    .brand-title { margin: 0; font-size: 22px; font-weight: 800; color: var(--navy); }
-    .brand-sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: #EEF2F7;
-      padding: 5px;
-      border-radius: 12px;
-      margin-bottom: 18px;
-    }
-    .tab-btn {
-      border: none;
-      background: transparent;
-      padding: 10px;
-      border-radius: 9px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 14px;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--card);
+    .lang-pill {
+      background: #fff;
+      border: 1px solid var(--border);
       color: var(--navy);
-      box-shadow: 0 2px 8px rgba(15, 41, 74, 0.08);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(11, 37, 89, 0.06);
+    }
+    .hero-grid {
+      max-width: 1180px;
+      width: 100%;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+      padding: 16px 0;
+    }
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 24px; }
+      .hero-shell { padding: 14px 16px; }
     }
 
-    .field { margin-bottom: 14px; }
-    .field label {
-      display: block;
+    .brand-mark {
+      font-size: 52px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: var(--navy);
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+    .hero-headline {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.3;
+      margin: 0 0 10px;
+    }
+    .hero-sub {
+      font-size: 15px;
+      color: var(--muted);
+      margin: 0 0 22px;
+      line-height: 1.6;
+    }
+
+    .feature-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      padding: 14px;
+      border-radius: 16px;
+      color: #fff;
+      box-shadow: 0 12px 28px rgba(11, 37, 89, 0.22);
+    }
+    @media (max-width: 600px) {
+      .feature-strip { grid-template-columns: 1fr; }
+    }
+    .feature-box {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 12px;
       font-size: 13px;
       font-weight: 700;
-      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .panel-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 22px 50px rgba(11, 37, 89, 0.14);
+      max-width: 460px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .panel-title {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 800;
       color: var(--navy);
+    }
+    .panel-sub {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 5px;
     }
     .field input, .field select, .field textarea {
       width: 100%;
-      padding: 11px 13px;
+      padding: 11px 14px;
       border: 1.5px solid var(--border);
-      border-radius: 11px;
+      border-radius: 12px;
       font-family: inherit;
       font-size: 14px;
-      background: #FAFBFD;
+      background: #F9FBFF;
+      color: var(--text);
     }
     .field input:focus, .field select:focus, .field textarea:focus {
       outline: none;
@@ -128,20 +176,82 @@
       border-radius: 12px;
       padding: 12px 16px;
       font-family: inherit;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.2s;
+      transition: 0.18s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
     .btn-primary {
-      background: linear-gradient(135deg, var(--blue), var(--navy));
+      background: linear-gradient(135deg, var(--blue-bright), var(--navy));
       color: #fff;
+      box-shadow: 0 8px 18px rgba(22, 93, 255, 0.25);
     }
-    .btn-primary:hover { opacity: 0.95; }
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-secondary {
+      background: #fff;
+      color: var(--navy);
+      border: 1.5px solid var(--border);
+    }
     .btn-success { background: var(--success); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-sm { padding: 7px 12px; font-size: 12px; width: auto; border-radius: 9px; }
 
+    .choice-card {
+      width: 100%;
+      text-align: left;
+      background: #F8FBFF;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      margin-bottom: 12px;
+      font-family: inherit;
+      transition: 0.18s;
+    }
+    .choice-card:hover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+    .choice-title { font-size: 15px; font-weight: 800; color: var(--navy); }
+    .choice-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .seg-btn {
+      padding: 9px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--blue-bright);
+      color: #fff;
+      border-color: var(--blue-bright);
+    }
+
+    .divider {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 12px 0;
+      position: relative;
+    }
     .link-btn {
       background: none;
       border: none;
@@ -156,15 +266,25 @@
       margin-top: 12px;
       font-size: 13px;
       font-weight: 700;
-      min-height: 18px;
       text-align: center;
+      min-height: 18px;
+    }
+    .hero-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 10px;
     }
 
-    /* Top Bar */
+    /* App Shell after Sign In */
     .topbar {
-      background: linear-gradient(90deg, var(--navy-dark), var(--navy));
+      background: linear-gradient(90deg, var(--navy), var(--navy-2));
       color: #fff;
-      padding: 12px 18px;
+      padding: 12px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -172,26 +292,21 @@
       position: sticky;
       top: 0;
       z-index: 500;
-      box-shadow: 0 4px 16px rgba(9, 25, 47, 0.2);
+      box-shadow: 0 6px 20px rgba(11, 37, 89, 0.18);
     }
-    .topbar-left, .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 10px; }
     .company-badge {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       padding: 6px 14px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 14px;
-      color: #fff;
+      font-size: 13px;
     }
     .icon-btn {
       position: relative;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       color: #fff;
       width: 38px;
       height: 38px;
@@ -209,22 +324,12 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: var(--cyan-glow);
-      box-shadow: 0 0 8px var(--cyan-glow);
+      background: #38E8FF;
+      box-shadow: 0 0 8px #38E8FF;
     }
 
-    .container {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 18px;
-    }
-
-    .nav-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .pill-btn {
       border: 1.5px solid var(--border);
       background: #fff;
@@ -237,4 +342,1266 @@
       cursor: pointer;
     }
     .pill-btn.active {
-      background: var(--
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .stat-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 26px; font-weight: 800; color: var(--navy); margin-top: 6px; }
+
+    .card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(11, 37, 89, 0.05);
+    }
+    .card-title { margin: 0 0 14px; font-size: 16px; font-weight: 800; color: var(--navy); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+
+    #map {
+      width: 100%;
+      height: 380px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      z-index: 1;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #F4F8FF; color: var(--navy); font-weight: 800; }
+
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .st-pending { background: #FEF3C7; color: #92400E; }
+    .st-completed { background: #D1FAE5; color: #065F46; }
+
+    .notif-panel {
+      position: fixed;
+      top: 62px;
+      right: 20px;
+      width: 320px;
+      max-width: calc(100vw - 40px);
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 16px 36px rgba(11, 37, 89, 0.2);
+      padding: 14px;
+      z-index: 900;
+    }
+    .notif-item { padding: 9px; border-bottom: 1px solid #EEF2F7; font-size: 13px; }
+    .notif-item:last-child { border-bottom: none; }
+
+    .gps-blocker {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 37, 89, 0.92);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+      text-align: center;
+    }
+    .gps-box {
+      max-width: 400px;
+      background: var(--navy-2);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      padding: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== AUTHENTICATION SHELL ==================== -->
+  <div id="auth-view" class="hero-shell">
+    <div class="hero-top">
+      <span class="lang-pill">English</span>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <div class="brand-mark">MVP</div>
+        <h1 class="hero-headline">One platform uniting management and staff in one place</h1>
+        <p class="hero-sub">Complete platform for courier monitoring, room codes, order dispatch, and live performance tracking.</p>
+
+        <div class="feature-strip">
+          <div class="feature-box">Integrated Team Management</div>
+          <div class="feature-box">Delivery Oversight &amp; Courier Tracking</div>
+          <div class="feature-box">Real-Time Performance Tracking</div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <!-- 1. Sign In Card -->
+        <div id="screen-login">
+          <h2 class="panel-title">Welcome to MVP</h2>
+          <p class="panel-sub">Sign in to continue to your account</p>
+
+          <form id="login-form">
+            <div class="field">
+              <label>Email</label>
+              <input type="email" id="login-email" required placeholder="Email" />
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input type="password" id="login-password" required placeholder="Password" />
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+              <button type="button" id="btn-forgot-open" class="link-btn">Forgot password?</button>
+              <button type="button" id="btn-go-room-join" class="link-btn">Enter Room Code</button>
+            </div>
+            <button type="submit" class="btn btn-primary">Sign In</button>
+          </form>
+
+          <div class="divider">or</div>
+          <button type="button" id="btn-go-role-select" class="btn btn-secondary">Create Account</button>
+          <div style="text-align:center; margin-top:12px; font-size:12px; color:var(--muted);">
+            Company &amp; Staff Management System
+          </div>
+        </div>
+
+        <!-- 2. Role Selection Screen (Company Account / Courier Account) -->
+        <div id="screen-role-select" class="hidden">
+          <h2 class="panel-title">Create New Account</h2>
+          <p class="panel-sub">Choose account type to continue</p>
+
+          <button type="button" id="btn-choose-company" class="choice-card">
+            <div>
+              <div class="choice-title">Company Account</div>
+              <div class="choice-desc">To manage the company and couriers</div>
+            </div>
+            <span style="color:var(--blue); font-weight:800;">&rsaquo;</span>
+          </button>
+
+          <button type="button" id="btn-choose-courier" class="choice-card">
+            <div>
+              <div class="choice-title">Courier Account</div>
+              <div class="choice-desc">To join the company team</div>
+            </div>
+            <span style="color:var(--blue); font-weight:800;">&rsaquo;</span>
+          </button>
+
+          <div class="divider">or</div>
+          <button type="button" id="btn-back-login-from-role" class="btn btn-secondary">Back to Sign In &lsaquo;</button>
+        </div>
+
+        <!-- 3A. Register Company Account -->
+        <div id="screen-company-signup" class="hidden">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <h2 class="panel-title" style="margin:0;">Register Company Account</h2>
+            <button type="button" id="btn-back-role-from-comp" class="link-btn">&larr; Back</button>
+          </div>
+          <p class="panel-sub">Enter your company details to get started</p>
+
+          <form id="company-signup-form">
+            <div class="field">
+              <label>Company Name *</label>
+              <input type="text" id="comp-name" required placeholder="Enter company name" />
+            </div>
+
+            <div class="field">
+              <label>Company Location (Optional)</label>
+              <div class="seg-row">
+                <button type="button" id="comp-loc-auto" class="seg-btn active">Auto</button>
+                <button type="button" id="comp-loc-manual" class="seg-btn">Manual</button>
+              </div>
+              <div id="comp-auto-note" style="font-size:12px; color:var(--muted); margin-top:6px;">Location will be detected automatically</div>
+              <input type="text" id="comp-location-manual" class="hidden" style="margin-top:8px;" placeholder="Enter company address" />
+            </div>
+
+            <div class="field">
+              <label>Business Nature *</label>
+              <select id="comp-business-type" required>
+                <option value="">Select business nature</option>
+                <option value="Logistics & Delivery">Logistics &amp; Delivery</option>
+                <option value="E-Commerce & Retail">E-Commerce &amp; Retail</option>
+                <option value="Food & Restaurants">Food &amp; Restaurants</option>
+                <option value="General Distribution">General Distribution</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Email *</label>
+              <input type="email" id="comp-email" required placeholder="Enter email address" />
+            </div>
+
+            <div class="field">
+              <label>Password *</label>
+              <input type="password" id="comp-password" required minlength="6" placeholder="At least 6 characters" />
+            </div>
+
+            <div class="field">
+              <label>Email Verification Code *</label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="comp-otp" placeholder="Enter verification code sent to email" />
+                <button type="button" id="btn-send-comp-otp" class="btn btn-secondary btn-sm" style="white-space:nowrap;">Send Code</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Create Company Account &rarr;</button>
+          </form>
+        </div>
+
+        <!-- 3B. Register Courier Account -->
+        <div id="screen-courier-signup" class="hidden">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <h2 class="panel-title" style="margin:0;">Register Courier Account</h2>
+            <button type="button" id="btn-back-role-from-cour" class="link-btn">&larr; Back</button>
+          </div>
+          <p class="panel-sub">Enter your details to join the company team</p>
+
+          <form id="courier-signup-form">
+            <div class="field">
+              <label>Name *</label>
+              <input type="text" id="cour-name" required placeholder="Enter your name" />
+            </div>
+
+            <div class="field">
+              <label>Home Location (Optional)</label>
+              <div class="seg-row">
+                <button type="button" id="cour-loc-auto" class="seg-btn active">Auto</button>
+                <button type="button" id="cour-loc-manual" class="seg-btn">Manual</button>
+              </div>
+              <div id="cour-auto-note" style="font-size:12px; color:var(--muted); margin-top:6px;">Location will be detected automatically</div>
+              <input type="text" id="cour-location-manual" class="hidden" style="margin-top:8px;" placeholder="Enter home address" />
+            </div>
+
+            <div class="field">
+              <label>Room Code *</label>
+              <input type="text" id="cour-room-code" required placeholder="e.g. 4587 or ROOM-101" />
+            </div>
+
+            <div class="field">
+              <label>Email *</label>
+              <input type="email" id="cour-email" required placeholder="Enter email address" />
+            </div>
+
+            <div class="field">
+              <label>Password *</label>
+              <input type="password" id="cour-password" required minlength="6" placeholder="At least 6 characters" />
+            </div>
+
+            <div class="field">
+              <label>Verification Code *</label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="cour-otp" placeholder="Enter verification code sent to email" />
+                <button type="button" id="btn-send-cour-otp" class="btn btn-secondary btn-sm" style="white-space:nowrap;">Send Code</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Create Courier Account &rarr;</button>
+          </form>
+        </div>
+
+        <!-- 4. Enter Room Code Screen -->
+        <div id="screen-room-code" class="hidden">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <h2 class="panel-title" style="margin:0;">Enter Room Code</h2>
+            <button type="button" id="btn-back-login-from-room" class="link-btn">&larr; Back</button>
+          </div>
+          <p class="panel-sub">Enter the room code sent by your manager to join the team</p>
+
+          <form id="join-room-form">
+            <div class="field">
+              <label>Room Code</label>
+              <input type="text" id="join-room-input" required placeholder="e.g. 4587" />
+            </div>
+            <button type="submit" class="btn btn-primary">Enter Room &rarr;</button>
+          </form>
+
+          <div style="margin-top:14px; background:#F4F8FF; border:1px solid var(--border); border-radius:12px; padding:12px; font-size:12px; color:var(--muted);">
+            You will be able to view your orders on the company portal once you enter the room code successfully.
+          </div>
+        </div>
+
+        <!-- 5. Password Recovery (3 Steps) -->
+        <div id="screen-recovery" class="hidden">
+          <h2 class="panel-title">Password Recovery</h2>
+          <p class="panel-sub">Reset your password in three quick steps</p>
+
+          <div id="rec-step-1">
+            <div class="field">
+              <label>Step 1: Enter your email</label>
+              <input type="email" id="rec-email" placeholder="name@company.com" />
+            </div>
+            <button type="button" id="btn-rec-send" class="btn btn-primary">Send Verification Code</button>
+          </div>
+
+          <div id="rec-step-2" class="hidden">
+            <div class="field">
+              <label>Step 2: Enter OTP code</label>
+              <input type="text" id="rec-otp" placeholder="123456" />
+            </div>
+            <button type="button" id="btn-rec-verify" class="btn btn-primary">Verify Code</button>
+          </div>
+
+          <div id="rec-step-3" class="hidden">
+            <div class="field">
+              <label>Step 3: New password</label>
+              <input type="password" id="rec-new-pass" minlength="6" placeholder="New password" />
+            </div>
+            <button type="button" id="btn-rec-save" class="btn btn-success">Save Password</button>
+          </div>
+
+          <div style="margin-top:12px; text-align:center;">
+            <button type="button" id="btn-rec-back" class="link-btn">Back to Sign In</button>
+          </div>
+        </div>
+
+        <!-- 6. New Device OTP -->
+        <div id="screen-device-otp" class="hidden">
+          <h2 class="panel-title">New Device Verification</h2>
+          <p class="panel-sub">Enter the OTP code sent to your email to verify this device</p>
+          <div class="field">
+            <input type="text" id="device-otp-input" placeholder="OTP code" />
+          </div>
+          <button type="button" id="btn-device-otp-confirm" class="btn btn-primary">Verify Device</button>
+        </div>
+
+        <div id="auth-msg" class="msg"></div>
+      </div>
+    </div>
+
+    <div class="hero-footer">
+      <span>Customer Support &bull; amsonmns@gmail.com</span>
+      <span>MVP Logistics &amp; Team Platform</span>
+    </div>
+  </div>
+
+  <!-- ==================== MANAGER VIEW ==================== -->
+  <div id="manager-view" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="btn-mgr-notif" class="icon-btn" title="Notifications">
+          &#128276;
+          <span id="mgr-notif-dot" class="notif-dot hidden"></span>
+        </button>
+        <span style="font-weight:800; font-size:15px;">Company Manager</span>
+      </div>
+      <div class="topbar-right">
+        <div id="mgr-company-name" class="company-badge">MVP</div>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="nav-pills">
+        <button type="button" class="pill-btn active" data-mgr-tab="create-room">Create New Room</button>
+        <button type="button" class="pill-btn" data-mgr-tab="dashboard">Live Map &amp; Overview</button>
+        <button type="button" class="pill-btn" data-mgr-tab="add-order">Add Order</button>
+        <button type="button" class="pill-btn" data-mgr-tab="account">Account</button>
+      </div>
+
+      <!-- Create New Room Tab (matching MVP room card) -->
+      <div id="mgr-tab-create-room" class="card" style="max-width:560px; margin:0 auto 18px;">
+        <h3 class="card-title">Create New Room</h3>
+        <p style="font-size:13px; color:var(--muted); margin:-6px 0 14px;">Create a new work room and send its code to couriers to join</p>
+
+        <form id="create-room-form">
+          <div class="field">
+            <label>Room Name</label>
+            <input type="text" id="room-name" required placeholder="e.g. Amman - Downtown" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Break Time Between Orders</label>
+              <select id="room-break-minutes">
+                <option value="10" selected>10 minutes</option>
+                <option value="15">15 minutes</option>
+                <option value="20">20 minutes</option>
+                <option value="5">5 minutes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Order Dispatch</label>
+              <select id="room-dispatch-type">
+                <option value="manual" selected>Manual</option>
+                <option value="ai">AI Auto-Dispatch</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Room Code</label>
+            <input type="text" id="room-code" required placeholder="e.g. 4587" />
+          </div>
+
+          <button type="submit" class="btn btn-primary">Create Room &amp; Send Code</button>
+        </form>
+
+        <div id="room-share-box" class="hidden" style="margin-top:14px; background:#F4F8FF; border:1px solid var(--border); border-radius:12px; padding:12px; font-size:13px;">
+          Room code will be sent to couriers via WhatsApp or any messaging app.
+          <div style="margin-top:8px;">
+            <button type="button" id="btn-copy-room-code" class="btn btn-secondary btn-sm">Copy Room Code</button>
+          </div>
+        </div>
+        <div id="room-msg" class="msg"></div>
+      </div>
+
+      <!-- Dashboard / Live Map Tab -->
+      <div id="mgr-tab-dashboard" class="hidden">
+        <div class="stats-grid">
+          <div class="stat-card" id="card-all-rooms">
+            <div class="stat-label">Rooms</div>
+            <div id="stat-rooms" class="stat-val">0</div>
+          </div>
+          <div class="stat-card" id="card-all-couriers">
+            <div class="stat-label">Couriers</div>
+            <div id="stat-couriers" class="stat-val">0</div>
+          </div>
+          <div class="stat-card" id="card-all-orders">
+            <div class="stat-label">Orders</div>
+            <div id="stat-orders" class="stat-val">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Live Courier Map</h3>
+          <div id="map"></div>
+        </div>
+
+        <div id="section-rooms" class="card hidden">
+          <h3 class="card-title">Rooms</h3>
+          <table>
+            <thead>
+              <tr><th>Room Name</th><th>Room Code</th><th>Break</th><th>Dispatch</th></tr>
+            </thead>
+            <tbody id="rooms-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="section-couriers" class="card hidden">
+          <h3 class="card-title">Couriers</h3>
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Room</th></tr>
+            </thead>
+            <tbody id="couriers-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="section-orders" class="card hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h3 class="card-title" style="margin:0;">Orders</h3>
+            <div style="display:flex; gap:8px;">
+              <button type="button" id="btn-filter-pending" class="pill-btn active">Incomplete</button>
+              <button type="button" id="btn-filter-completed" class="pill-btn">Completed</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Address</th>
+                <th>Price</th>
+                <th>Dispatch</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Add Order Tab -->
+      <div id="mgr-tab-add-order" class="card hidden">
+        <h3 class="card-title">Add New Order</h3>
+        <form id="add-order-form" class="grid-2">
+          <div class="field">
+            <label>Order Number</label>
+            <input type="text" id="order-number" required placeholder="ORD-1001" />
+          </div>
+          <div class="field">
+            <label>Price</label>
+            <input type="number" step="0.01" id="order-price" required placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label>Address</label>
+            <input type="text" id="order-address" required placeholder="City - Area - Street" />
+          </div>
+          <div class="field">
+            <label>Dispatch Mode</label>
+            <select id="order-dispatch-mode">
+              <option value="manual">Manual</option>
+              <option value="ai">AI Auto-Dispatch</option>
+            </select>
+          </div>
+          <div id="manual-assign-fields" class="field" style="grid-column: 1 / -1;">
+            <div class="grid-2">
+              <div>
+                <label>Room</label>
+                <select id="manual-room-select"></select>
+              </div>
+              <div>
+                <label>Courier</label>
+                <select id="manual-courier-select"></select>
+              </div>
+            </div>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Order Details</label>
+            <textarea id="order-details" rows="3" placeholder="Delivery instructions or items"></textarea>
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <button type="submit" class="btn btn-primary">Save Order</button>
+          </div>
+        </form>
+        <div id="order-msg" class="msg"></div>
+      </div>
+
+      <!-- Account Tab -->
+      <div id="mgr-tab-account" class="card hidden">
+        <h3 class="card-title">Account Information</h3>
+        <p id="mgr-account-info" style="font-size:14px; color:var(--muted);"></p>
+        <button type="button" id="btn-logout-mgr" class="btn btn-danger btn-sm">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COURIER VIEW ==================== -->
+  <div id="courier-view" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="btn-courier-notif" class="icon-btn" title="Notifications">
+          &#128276;
+          <span id="courier-notif-dot" class="notif-dot hidden"></span>
+        </button>
+        <span style="font-weight:800; font-size:15px;">Delivery Courier</span>
+      </div>
+      <div class="topbar-right">
+        <div id="courier-company-name" class="company-badge">MVP</div>
+        <button type="button" id="btn-logout-courier" class="btn btn-danger btn-sm">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="card">
+        <h3 class="card-title">My Assigned Orders</h3>
+        <div id="courier-orders-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Panel -->
+  <div id="notif-panel" class="notif-panel hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong style="font-size:14px; color:var(--navy);">Notifications</strong>
+      <button type="button" id="btn-close-notif" class="link-btn">Close</button>
+    </div>
+    <div id="notif-list"></div>
+  </div>
+
+  <!-- Mandatory GPS Blocker -->
+  <div id="gps-blocker" class="gps-blocker hidden">
+    <div class="gps-box">
+      <h3 style="margin:0 0 10px;">GPS Location Required</h3>
+      <p style="margin:0 0 16px; font-size:14px; line-height:1.6;">
+        Location access must stay enabled for live courier tracking and order delivery.
+      </p>
+      <button type="button" id="btn-retry-gps" class="btn btn-primary">Enable Location</button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://jnbnxncuzvnywaye.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable__9i8Y6Y20JN6iF3SFqOzIg_3KjOlslJ";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let currentProfile = null;
+    let mapInstance = null;
+    let markersLayer = null;
+    let allRooms = [];
+    let allCouriers = [];
+    let allOrders = [];
+    let currentOrderFilter = "pending";
+    let gpsWatchId = null;
+    let lastCreatedRoomCode = "";
+
+    function getDeviceId() {
+      let id = localStorage.getItem("mvp_device_id");
+      if (!id) {
+        id = "dev_" + crypto.randomUUID();
+        localStorage.setItem("mvp_device_id", id);
+      }
+      return id;
+    }
+
+    const authScreens = [
+      "screen-login",
+      "screen-role-select",
+      "screen-company-signup",
+      "screen-courier-signup",
+      "screen-room-code",
+      "screen-recovery",
+      "screen-device-otp"
+    ];
+    const authMsg = document.getElementById("auth-msg");
+
+    function showAuthScreen(id, message = "", isError = true) {
+      authScreens.forEach((s) => document.getElementById(s).classList.toggle("hidden", s !== id));
+      authMsg.textContent = message;
+      authMsg.style.color = isError ? "var(--danger)" : "var(--success)";
+    }
+
+    document.getElementById("btn-go-role-select").addEventListener("click", () => showAuthScreen("screen-role-select"));
+    document.getElementById("btn-back-login-from-role").addEventListener("click", () => showAuthScreen("screen-login"));
+    document.getElementById("btn-choose-company").addEventListener("click", () => showAuthScreen("screen-company-signup"));
+    document.getElementById("btn-choose-courier").addEventListener("click", () => showAuthScreen("screen-courier-signup"));
+    document.getElementById("btn-back-role-from-comp").addEventListener("click", () => showAuthScreen("screen-role-select"));
+    document.getElementById("btn-back-role-from-cour").addEventListener("click", () => showAuthScreen("screen-role-select"));
+    document.getElementById("btn-go-room-join").addEventListener("click", () => showAuthScreen("screen-room-code"));
+    document.getElementById("btn-back-login-from-room").addEventListener("click", () => showAuthScreen("screen-login"));
+
+    // Auto / Manual Location toggles
+    document.getElementById("comp-loc-auto").addEventListener("click", () => {
+      document.getElementById("comp-loc-auto").classList.add("active");
+      document.getElementById("comp-loc-manual").classList.remove("active");
+      document.getElementById("comp-auto-note").classList.remove("hidden");
+      document.getElementById("comp-location-manual").classList.add("hidden");
+    });
+    document.getElementById("comp-loc-manual").addEventListener("click", () => {
+      document.getElementById("comp-loc-manual").classList.add("active");
+      document.getElementById("comp-loc-auto").classList.remove("active");
+      document.getElementById("comp-auto-note").classList.add("hidden");
+      document.getElementById("comp-location-manual").classList.remove("hidden");
+    });
+
+    document.getElementById("cour-loc-auto").addEventListener("click", () => {
+      document.getElementById("cour-loc-auto").classList.add("active");
+      document.getElementById("cour-loc-manual").classList.remove("active");
+      document.getElementById("cour-auto-note").classList.remove("hidden");
+      document.getElementById("cour-location-manual").classList.add("hidden");
+    });
+    document.getElementById("cour-loc-manual").addEventListener("click", () => {
+      document.getElementById("cour-loc-manual").classList.add("active");
+      document.getElementById("cour-loc-auto").classList.remove("active");
+      document.getElementById("cour-auto-note").classList.add("hidden");
+      document.getElementById("cour-location-manual").classList.remove("hidden");
+    });
+
+    // Send OTP buttons
+    document.getElementById("btn-send-comp-otp").addEventListener("click", async () => {
+      const email = document.getElementById("comp-email").value.trim();
+      if (!email) {
+        showAuthScreen("screen-company-signup", "Enter email first");
+        return;
+      }
+      const { error } = await sb.auth.signInWithOtp({ email });
+      showAuthScreen("screen-company-signup", error ? error.message : "Verification code sent to email", !!error);
+    });
+
+    document.getElementById("btn-send-cour-otp").addEventListener("click", async () => {
+      const email = document.getElementById("cour-email").value.trim();
+      if (!email) {
+        showAuthScreen("screen-courier-signup", "Enter email first");
+        return;
+      }
+      const { error } = await sb.auth.signInWithOtp({ email });
+      showAuthScreen("screen-courier-signup", error ? error.message : "Verification code sent to email", !!error);
+    });
+
+    // Sign In
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        showAuthScreen("screen-login", error.message || "Invalid email or password");
+        return;
+      }
+
+      const user = data.user;
+      const { data: profile } = await sb.from("profiles").select("*").eq("id", user.id).single();
+      const deviceId = getDeviceId();
+
+      if (profile && profile.trusted_device_id && profile.trusted_device_id !== deviceId) {
+        await sb.auth.signInWithOtp({ email });
+        currentUser = user;
+        currentProfile = profile;
+        showAuthScreen("screen-device-otp", "Verification code sent to email", false);
+        return;
+      }
+
+      if (profile && !profile.trusted_device_id) {
+        await sb.from("profiles").update({ trusted_device_id: deviceId }).eq("id", user.id);
+      }
+
+      await enterApp(user);
+    });
+
+    document.getElementById("btn-device-otp-confirm").addEventListener("click", async () => {
+      const token = document.getElementById("device-otp-input").value.trim();
+      const email = currentUser?.email || document.getElementById("login-email").value.trim();
+      const { data, error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+      if (error) {
+        showAuthScreen("screen-device-otp", "Invalid OTP code");
+        return;
+      }
+      await sb.from("profiles").update({ trusted_device_id: getDeviceId() }).eq("id", data.user.id);
+      await enterApp(data.user);
+    });
+
+    // Register Company Account
+    document.getElementById("company-signup-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const companyName = document.getElementById("comp-name").value.trim();
+      const businessType = document.getElementById("comp-business-type").value;
+      const email = document.getElementById("comp-email").value.trim();
+      const password = document.getElementById("comp-password").value;
+
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: companyName, role: "manager", business_type: businessType } }
+      });
+
+      if (error) {
+        showAuthScreen("screen-company-signup", error.message);
+        return;
+      }
+
+      let companyId = null;
+      const { data: compInsert } = await sb.from("companies").insert({ name: companyName }).select("id").single();
+      companyId = compInsert?.id || null;
+
+      if (data.user) {
+        await sb.from("profiles").upsert({
+          id: data.user.id,
+          full_name: companyName,
+          role: "manager",
+          company_id: companyId,
+          trusted_device_id: getDeviceId()
+        });
+      }
+
+      showAuthScreen("screen-login", "Company account created. Sign in now.", false);
+    });
+
+    // Register Courier Account
+    document.getElementById("courier-signup-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById("cour-name").value.trim();
+      const roomCode = document.getElementById("cour-room-code").value.trim();
+      const email = document.getElementById("cour-email").value.trim();
+      const password = document.getElementById("cour-password").value;
+
+      const { data: roomData } = await sb
+        .from("rooms")
+        .select("id, company_id")
+        .eq("code", roomCode)
+        .single();
+
+      if (!roomData) {
+        showAuthScreen("screen-courier-signup", "Invalid room code");
+        return;
+      }
+
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: fullName, role: "courier" } }
+      });
+
+      if (error) {
+        showAuthScreen("screen-courier-signup", error.message);
+        return;
+      }
+
+      if (data.user) {
+        await sb.from("profiles").upsert({
+          id: data.user.id,
+          full_name: fullName,
+          role: "courier",
+          company_id: roomData.company_id,
+          room_id: roomData.id,
+          trusted_device_id: getDeviceId()
+        });
+      }
+
+      showAuthScreen("screen-login", "Courier account created. Sign in now.", false);
+    });
+
+    // Join Room by Code
+    document.getElementById("join-room-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("join-room-input").value.trim();
+      const { data: room } = await sb.from("rooms").select("id, company_id, name").eq("code", code).single();
+      if (!room) {
+        showAuthScreen("screen-room-code", "Room code not found");
+        return;
+      }
+      if (currentUser) {
+        await sb.from("profiles").update({ room_id: room.id, company_id: room.company_id }).eq("id", currentUser.id);
+        await enterApp(currentUser);
+      } else {
+        showAuthScreen("screen-login", `Room "${room.name}" verified. Sign in to access orders.`, false);
+      }
+    });
+
+    // 3-Step Password Recovery
+    document.getElementById("btn-forgot-open").addEventListener("click", () => {
+      showAuthScreen("screen-recovery");
+      document.getElementById("rec-step-1").classList.remove("hidden");
+      document.getElementById("rec-step-2").classList.add("hidden");
+      document.getElementById("rec-step-3").classList.add("hidden");
+    });
+
+    document.getElementById("btn-rec-back").addEventListener("click", () => showAuthScreen("screen-login"));
+
+    document.getElementById("btn-rec-send").addEventListener("click", async () => {
+      const email = document.getElementById("rec-email").value.trim();
+      if (!email) {
+        showAuthScreen("screen-recovery", "Enter your email first");
+        return;
+      }
+      const { error } = await sb.auth.signInWithOtp({ email });
+      if (error) {
+        showAuthScreen("screen-recovery", error.message);
+        return;
+      }
+      document.getElementById("rec-step-1").classList.add("hidden");
+      document.getElementById("rec-step-2").classList.remove("hidden");
+      showAuthScreen("screen-recovery", "OTP sent to email", false);
+    });
+
+    document.getElementById("btn-rec-verify").addEventListener("click", async () => {
+      const email = document.getElementById("rec-email").value.trim();
+      const token = document.getElementById("rec-otp").value.trim();
+      const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+      if (error) {
+        showAuthScreen("screen-recovery", "Invalid OTP code");
+        return;
+      }
+      document.getElementById("rec-step-2").classList.add("hidden");
+      document.getElementById("rec-step-3").classList.remove("hidden");
+      showAuthScreen("screen-recovery", "Code verified. Enter new password", false);
+    });
+
+    document.getElementById("btn-rec-save").addEventListener("click", async () => {
+      const password = document.getElementById("rec-new-pass").value;
+      const { error } = await sb.auth.updateUser({ password });
+      if (error) {
+        showAuthScreen("screen-recovery", error.message);
+        return;
+      }
+      showAuthScreen("screen-login", "Password updated. Sign in now.", false);
+    });
+
+    // Mandatory GPS for Courier
+    function enforceMandatoryGps() {
+      return new Promise((resolve) => {
+        const blocker = document.getElementById("gps-blocker");
+        if (!navigator.geolocation) {
+          blocker.classList.remove("hidden");
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            blocker.classList.add("hidden");
+            await pushCourierLocation(pos.coords.latitude, pos.coords.longitude);
+            startGpsWatch();
+            resolve();
+          },
+          () => blocker.classList.remove("hidden"),
+          { enableHighAccuracy: true }
+        );
+      });
+    }
+
+    function startGpsWatch() {
+      if (!navigator.geolocation || gpsWatchId !== null) return;
+      gpsWatchId = navigator.geolocation.watchPosition(
+        async (pos) => {
+          document.getElementById("gps-blocker").classList.add("hidden");
+          await pushCourierLocation(pos.coords.latitude, pos.coords.longitude);
+        },
+        () => document.getElementById("gps-blocker").classList.remove("hidden"),
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+      );
+    }
+
+    async function pushCourierLocation(lat, lng) {
+      if (!currentUser) return;
+      await sb.from("driver_locations").upsert({
+        driver_id: currentUser.id,
+        lat,
+        lng,
+        updated_at: new Date().toISOString()
+      });
+    }
+
+    document.getElementById("btn-retry-gps").addEventListener("click", () => enforceMandatoryGps());
+
+    // Enter App
+    async function enterApp(user) {
+      currentUser = user;
+      const { data: prof } = await sb.from("profiles").select("*").eq("id", user.id).single();
+      currentProfile = prof || { role: "courier" };
+
+      let companyName = "MVP";
+      if (currentProfile.company_id) {
+        const { data: comp } = await sb.from("companies").select("name").eq("id", currentProfile.company_id).single();
+        if (comp?.name) companyName = comp.name;
+      }
+
+      document.getElementById("auth-view").classList.add("hidden");
+
+      if (currentProfile.role === "manager") {
+        document.getElementById("mgr-company-name").textContent = companyName;
+        document.getElementById("mgr-account-info").textContent = `Email: ${user.email} | Company: ${companyName}`;
+        document.getElementById("manager-view").classList.remove("hidden");
+        await loadManagerDashboard();
+      } else {
+        await enforceMandatoryGps();
+        document.getElementById("courier-company-name").textContent = companyName;
+        document.getElementById("courier-view").classList.remove("hidden");
+        await loadCourierDashboard();
+      }
+    }
+
+    // Manager Tabs & Dashboard
+    document.querySelectorAll("[data-mgr-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-mgr-tab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.mgrTab;
+        ["create-room", "dashboard", "add-order", "account"].forEach((t) => {
+          document.getElementById("mgr-tab-" + t).classList.toggle("hidden", t !== tab);
+        });
+        if (tab === "dashboard" && mapInstance) {
+          setTimeout(() => mapInstance.invalidateSize(), 150);
+        }
+      });
+    });
+
+    document.getElementById("card-all-rooms").addEventListener("click", () => {
+      document.getElementById("section-rooms").classList.toggle("hidden");
+    });
+    document.getElementById("card-all-couriers").addEventListener("click", () => {
+      document.getElementById("section-couriers").classList.toggle("hidden");
+    });
+    document.getElementById("card-all-orders").addEventListener("click", () => {
+      document.getElementById("section-orders").classList.toggle("hidden");
+      renderOrdersTable();
+    });
+
+    document.getElementById("btn-filter-pending").addEventListener("click", () => {
+      currentOrderFilter = "pending";
+      document.getElementById("btn-filter-pending").classList.add("active");
+      document.getElementById("btn-filter-completed").classList.remove("active");
+      renderOrdersTable();
+    });
+
+    document.getElementById("btn-filter-completed").addEventListener("click", () => {
+      currentOrderFilter = "completed";
+      document.getElementById("btn-filter-completed").classList.add("active");
+      document.getElementById("btn-filter-pending").classList.remove("active");
+      renderOrdersTable();
+    });
+
+    async function loadManagerDashboard() {
+      const companyId = currentProfile.company_id;
+      const { data: rooms = [] } = await sb.from("rooms").select("*").eq("company_id", companyId);
+      const { data: couriers = [] } = await sb.from("profiles").select("*").eq("company_id", companyId).eq("role", "courier");
+      const { data: orders = [] } = await sb.from("orders").select("*").eq("company_id", companyId).order("created_at", { ascending: false });
+
+      allRooms = rooms;
+      allCouriers = couriers;
+      allOrders = orders;
+
+      document.getElementById("stat-rooms").textContent = rooms.length;
+      document.getElementById("stat-couriers").textContent = couriers.length;
+      document.getElementById("stat-orders").textContent = orders.length;
+
+      document.getElementById("rooms-tbody").innerHTML = rooms.map((r) => `
+        <tr>
+          <td>${r.name}</td>
+          <td><strong>${r.code}</strong></td>
+          <td>${r.break_minutes || 10} min</td>
+          <td>${r.dispatch_type === "ai" ? "AI" : "Manual"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="4">No rooms yet</td></tr>`;
+
+      const roomMap = Object.fromEntries(rooms.map((r) => [r.id, r.name]));
+      document.getElementById("couriers-tbody").innerHTML = couriers.map((c) => `
+        <tr><td>${c.full_name || "Courier"}</td><td>${roomMap[c.room_id] || "-"}</td></tr>
+      `).join("") || `<tr><td colspan="2">No couriers yet</td></tr>`;
+
+      document.getElementById("manual-room-select").innerHTML = rooms.map((r) =>
+        `<option value="${r.id}">${r.name}</option>`
+      ).join("");
+      document.getElementById("manual-courier-select").innerHTML = couriers.map((c) =>
+        `<option value="${c.id}">${c.full_name || "Courier"}</option>`
+      ).join("");
+
+      renderOrdersTable();
+      await initOrUpdateMap(couriers);
+      renderNotifications(orders);
+    }
+
+    function renderOrdersTable() {
+      const filtered = allOrders.filter((o) =>
+        currentOrderFilter === "completed" ? o.status === "completed" : o.status !== "completed"
+      );
+
+      document.getElementById("orders-tbody").innerHTML = filtered.map((o) => {
+        const isCompleted = o.status === "completed";
+        const priceCell = isCompleted
+          ? `${o.price ?? 0}`
+          : `<input type="number" step="0.01" id="price-input-${o.id}" value="${o.price ?? 0}" style="width:85px; padding:5px;" />`;
+
+        const actionCell = isCompleted
+          ? `<span>Completed</span>`
+          : `<button type="button" class="btn btn-success btn-sm" onclick="saveOrderPriceAndComplete('${o.id}')">Save &amp; Complete</button>`;
+
+        return `
+          <tr>
+            <td>${o.order_number}</td>
+            <td>${o.address}</td>
+            <td>${priceCell}</td>
+            <td>${o.dispatch_mode === "ai" ? "AI" : "Manual"}</td>
+            <td><span class="status-pill ${isCompleted ? "st-completed" : "st-pending"}">${isCompleted ? "Completed" : "Pending"}</span></td>
+            <td>${actionCell}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6">No orders</td></tr>`;
+    }
+
+    window.saveOrderPriceAndComplete = async (orderId) => {
+      const target = allOrders.find((o) => o.id === orderId);
+      if (!target || target.status === "completed") return;
+      const newPrice = parseFloat(document.getElementById("price-input-" + orderId)?.value ?? target.price);
+      const { error } = await sb
+        .from("orders")
+        .update({ price: newPrice, status: "completed" })
+        .eq("id", orderId)
+        .neq("status", "completed");
+      if (!error) await loadManagerDashboard();
+    };
+
+    async function initOrUpdateMap(couriers) {
+      if (!mapInstance) {
+        mapInstance = L.map("map").setView([31.9539, 35.9106], 11);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap"
+        }).addTo(mapInstance);
+        markersLayer = L.layerGroup().addTo(mapInstance);
+      }
+
+      markersLayer.clearLayers();
+      const courierIds = couriers.map((c) => c.id);
+      if (!courierIds.length) return;
+
+      const { data: locations = [] } = await sb
+        .from("driver_locations")
+        .select("*")
+        .in("driver_id", courierIds);
+
+      const nameMap = Object.fromEntries(couriers.map((c) => [c.id, c.full_name || "Courier"]));
+      locations.forEach((loc) => {
+        if (loc.lat && loc.lng) {
+          L.marker([loc.lat, loc.lng])
+            .bindPopup(`<strong>${nameMap[loc.driver_id] || "Courier"}</strong>`)
+            .addTo(markersLayer);
+        }
+      });
+    }
+
+    // Create Room
+    document.getElementById("create-room-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById("room-msg");
+      const name = document.getElementById("room-name").value.trim();
+      const code = document.getElementById("room-code").value.trim();
+      const breakMinutes = parseInt(document.getElementById("room-break-minutes").value, 10) || 10;
+      const dispatchType = document.getElementById("room-dispatch-type").value;
+
+      const { error } = await sb.from("rooms").insert({
+        company_id: currentProfile.company_id,
+        name,
+        code,
+        break_minutes: breakMinutes,
+        dispatch_type: dispatchType
+      });
+
+      if (error) {
+        msgEl.textContent = error.message;
+        msgEl.style.color = "var(--danger)";
+        return;
+      }
+
+      lastCreatedRoomCode = code;
+      document.getElementById("room-share-box").classList.remove("hidden");
+      msgEl.textContent = `Room created. Code: ${code}`;
+      msgEl.style.color = "var(--success)";
+      e.target.reset();
+      await loadManagerDashboard();
+    });
+
+    document.getElementById("btn-copy-room-code").addEventListener("click", () => {
+      if (lastCreatedRoomCode) navigator.clipboard?.writeText(lastCreatedRoomCode);
+    });
+
+    // Add Order
+    document.getElementById("order-dispatch-mode").addEventListener("change", (e) => {
+      document.getElementById("manual-assign-fields").classList.toggle("hidden", e.target.value === "ai");
+    });
+
+    document.getElementById("add-order-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById("order-msg");
+      const orderNumber = document.getElementById("order-number").value.trim();
+      const price = parseFloat(document.getElementById("order-price").value);
+      const address = document.getElementById("order-address").value.trim();
+      const details = document.getElementById("order-details").value.trim();
+      const mode = document.getElementById("order-dispatch-mode").value;
+
+      let courierId = null;
+      let roomId = null;
+
+      if (mode === "manual") {
+        roomId = document.getElementById("manual-room-select").value;
+        courierId = document.getElementById("manual-courier-select").value;
+      } else {
+        const { data: couriers = [] } = await sb
+          .from("profiles")
+          .select("id, room_id")
+          .eq("company_id", currentProfile.company_id)
+          .eq("role", "courier");
+        if (couriers.length) {
+          courierId = couriers[0].id;
+          roomId = couriers[0].room_id;
+        }
+      }
+
+      const { error } = await sb.from("orders").insert({
+        company_id: currentProfile.company_id,
+        room_id: roomId,
+        courier_id: courierId,
+        order_number: orderNumber,
+        address,
+        details,
+        price,
+        dispatch_mode: mode,
+        status: "pending"
+      });
+
+      if (error) {
+        msgEl.textContent = error.message;
+        msgEl.style.color = "var(--danger)";
+        return;
+      }
+
+      msgEl.textContent = "Order added successfully";
+      msgEl.style.color = "var(--success)";
+      e.target.reset();
+      await loadManagerDashboard();
+    });
+
+    // Notifications
+    const notifPanel = document.getElementById("notif-panel");
+
+    function renderNotifications(orders) {
+      const newOrders = orders.filter((o) => o.status === "pending").slice(0, 8);
+      const hasNew = newOrders.length > 0;
+      document.getElementById("mgr-notif-dot").classList.toggle("hidden", !hasNew);
+      document.getElementById("courier-notif-dot").classList.toggle("hidden", !hasNew);
+
+      document.getElementById("notif-list").innerHTML = newOrders.map((o) => `
+        <div class="notif-item">
+          <strong>New Order #${o.order_number}</strong><br />
+          <span style="color:var(--muted);">${o.address}</span>
+        </div>
+      `).join("") || `<div class="notif-item">No new orders</div>`;
+    }
+
+    document.getElementById("btn-mgr-notif").addEventListener("click", () => notifPanel.classList.toggle("hidden"));
+    document.getElementById("btn-courier-notif").addEventListener("click", () => notifPanel.classList.toggle("hidden"));
+    document.getElementById("btn-close-notif").addEventListener("click", () => notifPanel.classList.add("hidden"));
+
+    // Courier Dashboard
+    async function loadCourierDashboard() {
+      const { data: orders = [] } = await sb
+        .from("orders")
+        .select("*")
+        .eq("courier_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+      renderNotifications(orders);
+      const listEl = document.getElementById("courier-orders-list");
+
+      if (!orders.length) {
+        listEl.innerHTML = `<p style="color:var(--muted);">No assigned orders right now.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = orders.map((o) => {
+        const isCompleted = o.status === "completed";
+        return `
+          <div style="border:1.5px solid var(--border); border-radius:14px; padding:14px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong>Order #${o.order_number}</strong>
+              <span class="status-pill ${isCompleted ? "st-completed" : "st-pending"}">${isCompleted ? "Completed" : "Pending"}</span>
+            </div>
+            <div style="font-size:13px; margin-bottom:4px;"><strong>Address:</strong> ${o.address}</div>
+            <div style="font-size:13px; margin-bottom:4px;"><strong>Details:</strong> ${o.details || "-"}</div>
+            <div style="font-size:13px; margin-bottom:10px;"><strong>Price:</strong> ${o.price ?? 0}</div>
+            ${!isCompleted ? `<button type="button" class="btn btn-success btn-sm" onclick="completeOrder('${o.id}')">Complete Order</button>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.completeOrder = async (orderId) => {
+      await sb.from("orders").update({ status: "completed" }).eq("id", orderId);
+      await loadCourierDashboard();
+    };
+
+    // Sign Out
+    const logoutFn = async () => {
+      if (gpsWatchId) navigator.geolocation.clearWatch(gpsWatchId);
+      await sb.auth.signOut();
+      location.reload();
+    };
+    document.getElementById("btn-logout-mgr").addEventListener("click", logoutFn);
+    document.getElementById("btn-logout-courier").addEventListener("click", logoutFn);
+
+    // Session Check
+    (async () => {
+      const { data } = await sb.auth.getUser();
+      if (data?.user) {
+        await enterApp(data.user);
+      }
+    })();
+  </script>
+</body>
+</html>
