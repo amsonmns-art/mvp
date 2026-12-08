@@ -31,7 +31,6 @@
     }
     .container { max-width: 1040px; margin: 0 auto; }
 
-    /* شاشة السماح بالدخول والموقع */
     .gate-card {
       max-width: 560px;
       margin: 36px auto;
@@ -42,7 +41,6 @@
       box-shadow: 0 16px 40px rgba(11, 45, 107, 0.12);
     }
 
-    /* واجهة الدخول الرئيسية */
     .auth-split {
       display: grid;
       grid-template-columns: 1fr;
@@ -189,7 +187,6 @@
       color: var(--navy);
     }
 
-    /* البطاقة اليسرى */
     .hero-panel {
       position: relative;
       border-radius: 18px;
@@ -245,7 +242,6 @@
       font-weight: 700;
     }
 
-    /* مساحة العمل بعد الدخول */
     .top-bar {
       background: var(--card);
       border: 1px solid var(--border);
@@ -367,7 +363,7 @@
         <button class="act b-blue" style="flex:1;" id="btnAllowEntry">السماح بالدخول وتحديد الموقع تلقائياً</button>
         <button class="act b-gray" style="flex:1;" id="btnManualLoc">الدخول بإدخال الموقع يدوياً</button>
       </div>
-      <div class="notice" id="permStatus">بانتظار موافقتك للدخول وتفعيل الموقع.</div>
+      <div class="notice" id="permStatus">جاري التحقق من جلسة الدخول...</div>
     </div>
 
     <!-- واجهة الدخول المزدوجة -->
@@ -509,7 +505,6 @@
         </div>
       </div>
 
-      <!-- قسم إدارة المناديب للمدير (طرد وإعادة بدون كشف بياناتهم لبعضهم) -->
       <div class="card hidden" id="managerCouriersPanel" style="margin-top:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <h3 style="margin:0; font-size:16px;">إدارة مناديب الشركة (طرد / إعادة)</h3>
@@ -531,15 +526,15 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const BREAK_SECONDS = 10 * 60;
-    const STORAGE_KEY = 'mvp_login_ui_v3';
+    const STORAGE_KEY = 'mvp_login_ui_v4';
     const DEFAULT_SB_URL = 'https://jnbnxncuzvnywayexxte.supabase.co';
     const DEFAULT_SB_KEY = 'sb_publishable__9i8Y6Y20JN6iF3SFqOzIg_3KjOlslJ';
 
     let state = {
       userId: null,
-      accessToken: null,
       role: 'courier',
       name: '',
       email: '',
@@ -561,7 +556,23 @@
       couriers: []
     };
 
-    let map, marker;
+    let map, marker, sbClient;
+    let workspaceOpenedOnce = false;
+
+    function createSbClient() {
+      const url = (state.sbUrl || DEFAULT_SB_URL).trim();
+      const key = (state.sbKey || DEFAULT_SB_KEY).trim();
+      if (window.supabase && window.supabase.createClient) {
+        sbClient = window.supabase.createClient(url, key, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+          }
+        });
+      }
+      return sbClient;
+    }
 
     function loadSaved() {
       try {
@@ -580,65 +591,26 @@
       } catch (e) {}
     }
 
-    function sbHeaders(extra = {}) {
-      const token = state.accessToken || state.sbKey || DEFAULT_SB_KEY;
-      return {
-        'apikey': state.sbKey || DEFAULT_SB_KEY,
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-        ...extra
-      };
-    }
-
-    async function sbFetch(path, options = {}) {
-      const base = (state.sbUrl || DEFAULT_SB_URL).replace(/\/$/, '');
-      const res = await fetch(`${base}${path}`, {
-        ...options,
-        headers: sbHeaders(options.headers || {})
-      });
-      if (!res.ok) {
-        const txt = await res.text();
-        throw new Error(txt || `HTTP ${res.status}`);
-      }
-      const text = await res.text();
-      return text ? JSON.parse(text) : null;
-    }
-
-    function parseOAuthSessionFromUrl() {
-      const hash = window.location.hash || '';
-      const search = window.location.search || '';
-      const params = new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash);
-      const qParams = new URLSearchParams(search);
-      const accessToken = params.get('access_token') || qParams.get('access_token');
-      if (!accessToken) return null;
+    async function syncProfileWithSupabase(user) {
+      if (!user || !user.id) return;
+      const client = sbClient || createSbClient();
+      state.userId = user.id;
+      if (user.email) state.email = user.email;
+      const meta = user.user_metadata || {};
+      const fallbackName = meta.full_name || meta.name || (user.email ? user.email.split('@')[0] : 'مستخدم Google');
+      if (!state.name) state.name = fallbackName;
 
       try {
-        const payload = JSON.parse(atob(accessToken.split('.')[1]));
-        const meta = payload.user_metadata || {};
-        return {
-          accessToken,
-          userId: payload.sub,
-          email: payload.email || meta.email || '',
-          name: meta.full_name || meta.name || (payload.email ? payload.email.split('@')[0] : 'مستخدم Google')
-        };
-      } catch (e) {
-        return { accessToken };
-      }
-    }
+        const { data: rows, error } = await client
+          .from('profiles')
+          .select('*')
+          .eq('id', state.userId)
+          .limit(1);
 
-    async function syncProfileWithSupabase(sessionInfo) {
-      if (!sessionInfo || !sessionInfo.userId) return;
-      state.userId = sessionInfo.userId;
-      state.accessToken = sessionInfo.accessToken;
-      if (sessionInfo.email) state.email = sessionInfo.email;
-      if (sessionInfo.name && !state.name) state.name = sessionInfo.name;
-
-      try {
-        const rows = await sbFetch(`/rest/v1/profiles?id=eq.${encodeURIComponent(state.userId)}&select=*`);
-        if (Array.isArray(rows) && rows.length > 0) {
+        if (!error && Array.isArray(rows) && rows.length > 0) {
           const prof = rows[0];
           state.role = prof.role || state.role || 'courier';
-          state.name = prof.full_name || state.name || 'مستخدم';
+          state.name = prof.full_name || state.name || fallbackName;
           state.email = prof.email || state.email || '';
           state.companyId = prof.company_id || state.companyId || null;
           state.membershipStatus = prof.membership_status || 'active';
@@ -647,37 +619,30 @@
             state.companyLinkedOnce = true;
           }
         } else {
-          await sbFetch('/rest/v1/profiles', {
-            method: 'POST',
-            headers: { 'Prefer': 'return=representation' },
-            body: JSON.stringify([{
-              id: state.userId,
-              email: state.email || null,
-              full_name: state.name || 'مستخدم',
-              role: state.role || 'courier',
-              company_id: state.companyId || null,
-              membership_status: 'active'
-            }])
-          });
+          await client.from('profiles').upsert([{
+            id: state.userId,
+            email: state.email || null,
+            full_name: state.name || fallbackName,
+            role: state.role || 'courier',
+            company_id: state.companyId || null,
+            membership_status: 'active'
+          }], { onConflict: 'id' });
         }
         saveState();
       } catch (err) {
-        console.warn('Profile sync notice:', err.message);
+        console.warn('Profile sync warning:', err);
       }
     }
 
     async function logActivity(actionType, details = {}) {
-      if (!state.userId) return;
+      if (!state.userId || !sbClient) return;
       try {
-        await sbFetch('/rest/v1/activity_logs', {
-          method: 'POST',
-          body: JSON.stringify([{
-            actor_id: state.userId,
-            company_id: state.companyId || null,
-            action: actionType,
-            metadata: details
-          }])
-        });
+        await sbClient.from('activity_logs').insert([{
+          actor_id: state.userId,
+          company_id: state.companyId || null,
+          action: actionType,
+          metadata: details
+        }]);
       } catch (e) {}
     }
 
@@ -724,6 +689,7 @@
     }
 
     function showWorkspaceScreen() {
+      workspaceOpenedOnce = true;
       document.getElementById('permissionGate').classList.add('hidden');
       document.getElementById('authCard').classList.add('hidden');
       document.getElementById('workspace').classList.remove('hidden');
@@ -762,9 +728,12 @@
       );
     }
 
-    document.getElementById('btnAllowEntry').addEventListener('click', () => {
-      requestAutoLocation(() => {
-        if (state.accessToken && state.userId) {
+    document.getElementById('btnAllowEntry').addEventListener('click', async () => {
+      const client = sbClient || createSbClient();
+      const { data } = client ? await client.auth.getSession() : { data: { session: null } };
+      requestAutoLocation(async () => {
+        if (data && data.session && data.session.user) {
+          await syncProfileWithSupabase(data.session.user);
           showWorkspaceScreen();
         } else {
           showAuthScreen();
@@ -772,19 +741,29 @@
       });
     });
 
-    document.getElementById('btnManualLoc').addEventListener('click', () => {
-      if (state.accessToken && state.userId) {
+    document.getElementById('btnManualLoc').addEventListener('click', async () => {
+      const client = sbClient || createSbClient();
+      const { data } = client ? await client.auth.getSession() : { data: { session: null } };
+      if (data && data.session && data.session.user) {
+        await syncProfileWithSupabase(data.session.user);
         showWorkspaceScreen();
       } else {
         showAuthScreen();
       }
     });
 
-    function loginWithGoogle() {
-      const urlToUse = (state.sbUrl || DEFAULT_SB_URL).replace(/\/$/, '');
+    async function loginWithGoogle() {
+      const client = sbClient || createSbClient();
       const redirectTo = window.location.origin + window.location.pathname;
-      const authUrl = `${urlToUse}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
-      window.location.href = authUrl;
+      if (client) {
+        const { error } = await client.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo }
+        });
+        if (!error) return;
+      }
+      const urlToUse = (state.sbUrl || DEFAULT_SB_URL).replace(/\/$/, '');
+      window.location.href = `${urlToUse}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
     }
 
     async function enterWorkspace() {
@@ -815,17 +794,14 @@
       if (!Number.isNaN(latVal)) state.lat = latVal;
       if (!Number.isNaN(lngVal)) state.lng = lngVal;
 
-      if (state.userId) {
+      if (state.userId && sbClient) {
         try {
-          await sbFetch(`/rest/v1/profiles?id=eq.${encodeURIComponent(state.userId)}`, {
-            method: 'PATCH',
-            body: JSON.stringify({
-              full_name: state.name,
-              email: state.email || null,
-              role: state.role,
-              membership_status: state.membershipStatus
-            })
-          });
+          await sbClient.from('profiles').update({
+            full_name: state.name,
+            email: state.email || null,
+            role: state.role,
+            membership_status: state.membershipStatus
+          }).eq('id', state.userId);
         } catch (e) {}
       }
 
@@ -833,8 +809,12 @@
       showWorkspaceScreen();
     }
 
-    function logoutUser() {
-      state.accessToken = null;
+    async function logoutUser() {
+      workspaceOpenedOnce = false;
+      state.userId = null;
+      if (sbClient) {
+        try { await sbClient.auth.signOut(); } catch (e) {}
+      }
       saveState();
       showAuthScreen();
     }
@@ -852,14 +832,11 @@
       state.companyCode = nextCode;
       state.companyLinkedOnce = true;
       state.membershipStatus = 'active';
-      if (state.userId) {
+      if (state.userId && sbClient) {
         try {
-          await sbFetch(`/rest/v1/profiles?id=eq.${encodeURIComponent(state.userId)}`, {
-            method: 'PATCH',
-            body: JSON.stringify({
-              membership_status: 'active'
-            })
-          });
+          await sbClient.from('profiles').update({
+            membership_status: 'active'
+          }).eq('id', state.userId);
           await logActivity('courier_company_updated', { company_code: nextCode });
         } catch (e) {}
       }
@@ -899,6 +876,7 @@
 
     function renderOrders() {
       const list = document.getElementById('ordersList');
+      if (!list) return;
       const onBreak = state.breakUntil > Date.now();
       const isRemovedCourier = state.role === 'courier' && state.membershipStatus === 'removed';
       const options = getAvailableCourierOptions();
@@ -986,14 +964,17 @@
     }
 
     async function refreshCouriersFromSupabase() {
-      if (state.role !== 'manager') return;
+      if (state.role !== 'manager' || !sbClient) return;
       try {
-        let query = '/rest/v1/profiles?role=eq.courier&select=id,full_name,role,company_id,membership_status';
+        let query = sbClient
+          .from('profiles')
+          .select('id,full_name,role,company_id,membership_status')
+          .eq('role', 'courier');
         if (state.companyId) {
-          query += `&company_id=eq.${encodeURIComponent(state.companyId)}`;
+          query = query.eq('company_id', state.companyId);
         }
-        const rows = await sbFetch(query);
-        if (Array.isArray(rows) && rows.length > 0) {
+        const { data: rows, error } = await query;
+        if (!error && Array.isArray(rows) && rows.length > 0) {
           state.couriers = rows;
           saveState();
         }
@@ -1009,22 +990,17 @@
       target.membership_status = nextStatus;
       target.company_id = updatedCompanyId;
 
-      if (state.userId) {
+      if (sbClient) {
         try {
-          await sbFetch(`/rest/v1/profiles?id=eq.${encodeURIComponent(courierId)}`, {
-            method: 'PATCH',
-            body: JSON.stringify({
-              membership_status: nextStatus,
-              company_id: updatedCompanyId
-            })
-          });
+          await sbClient.from('profiles').update({
+            membership_status: nextStatus,
+            company_id: updatedCompanyId
+          }).eq('id', courierId);
           await logActivity(nextStatus === 'removed' ? 'courier_removed' : 'courier_restored', {
             courier_id: courierId,
             membership_status: nextStatus
           });
-        } catch (err) {
-          console.warn('Membership update warning:', err.message);
-        }
+        } catch (err) {}
       }
 
       saveState();
@@ -1069,6 +1045,7 @@
 
     function updateBreakTimer() {
       const box = document.getElementById('breakTimerBox');
+      if (!box) return;
       const remMs = state.breakUntil - Date.now();
       if (remMs > 0) {
         const totalSec = Math.ceil(remMs / 1000);
@@ -1083,6 +1060,7 @@
     function saveSupabaseConfig() {
       state.sbUrl = (document.getElementById('sbUrl').value || DEFAULT_SB_URL).trim();
       state.sbKey = (document.getElementById('sbKey').value || DEFAULT_SB_KEY).trim();
+      createSbClient();
       saveState();
       updateSbBadge();
       alert('تم حفظ إعدادات مشروع MVP على Supabase.');
@@ -1123,27 +1101,34 @@
     (async function bootApp() {
       loadSaved();
       autofillForm();
+      const client = createSbClient();
 
-      const oauthSession = parseOAuthSessionFromUrl();
-      if (oauthSession && oauthSession.accessToken) {
-        if (window.history && window.history.replaceState) {
-          window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
-        }
-        await syncProfileWithSupabase(oauthSession);
-        showWorkspaceScreen();
-      } else if (state.accessToken && state.userId) {
-        await syncProfileWithSupabase({
-          accessToken: state.accessToken,
-          userId: state.userId,
-          email: state.email,
-          name: state.name
+      if (client) {
+        client.auth.onAuthStateChange(async (event, session) => {
+          if (session && session.user) {
+            await syncProfileWithSupabase(session.user);
+            showWorkspaceScreen();
+          } else if (event === 'SIGNED_OUT') {
+            workspaceOpenedOnce = false;
+            showAuthScreen();
+          }
         });
-        showWorkspaceScreen();
+
+        const { data } = await client.auth.getSession();
+        if (data && data.session && data.session.user) {
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+          await syncProfileWithSupabase(data.session.user);
+          showWorkspaceScreen();
+        } else {
+          document.getElementById('permStatus').textContent = 'بانتظار موافقتك للدخول وتفعيل الموقع.';
+        }
       }
 
       setInterval(() => {
         updateBreakTimer();
-        renderOrders();
+        if (workspaceOpenedOnce) renderOrders();
       }, 1000);
     })();
   </script>
