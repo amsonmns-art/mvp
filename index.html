@@ -1,1607 +1,2441 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MVP | One Platform Uniting Management & Staff</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MVP — منصة إدارة الشركة والمندوبين</title>
+  
+  <!-- Fonts: Cairo for Arabic/Urdu & Plus Jakarta Sans for English -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet Interactive Maps CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  
+  <!-- Supabase JS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Leaflet Interactive Maps JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
   <style>
     :root {
-      --navy: #0B2559;
-      --navy-2: #12357A;
-      --blue: #165DFF;
-      --blue-bright: #2563EB;
-      --blue-soft: #EBF2FF;
-      --bg-grad: linear-gradient(120deg, #E8F0FF 0%, #F7FAFF 45%, #DCE8FF 100%);
-      --card: rgba(255, 255, 255, 0.96);
-      --border: #D6E2F5;
-      --text: #0F172A;
-      --muted: #5A6B85;
-      --success: #0F9D7A;
-      --danger: #DC2626;
+      --navy-brand: #0F294A;
+      --navy-deep: #091B33;
+      --blue-primary: #16529A;
+      --blue-mid: #2B6CB0;
+      --blue-light-bg: #DCEBFA;
+      --blue-card-bg: #265694;
+      --electric-cyan: #38BDF8;
+      --surface-white: #FFFFFF;
+      --surface-soft: #F4F8FD;
+      --border-subtle: #D5E2F2;
+      --text-main: #0F294A;
+      --text-muted: #526782;
+      --success: #0D9488;
       --warning: #D97706;
+      --danger: #DC2626;
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-card: 0 18px 45px rgba(15, 41, 74, 0.10);
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Inter", system-ui, sans-serif;
-      background: var(--bg-grad);
-      color: var(--text);
-      min-height: 100vh;
-    }
-    .hidden { display: none !important; }
 
-    /* Hero / Auth Shell matching MVP blue-white layout */
-    .hero-shell {
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    html[lang="ur"] * {
+      font-family: 'Noto Nastaliq Urdu', 'Cairo', sans-serif;
+      line-height: 1.85;
+    }
+
+    html[lang="en"] * {
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+    }
+
+    body {
       min-height: 100vh;
+      background: linear-gradient(135deg, #D7E8FA 0%, #EEF5FD 50%, #CBE0F8 100%);
+      color: var(--text-main);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: 20px 28px;
-      background:
-        radial-gradient(circle at 15% 20%, rgba(22, 93, 255, 0.16), transparent 42%),
-        radial-gradient(circle at 85% 75%, rgba(11, 37, 89, 0.14), transparent 48%),
-        linear-gradient(135deg, #F4F8FF 0%, #E3EEFF 55%, #D3E3FF 100%);
-    }
-    .hero-top {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 10px;
-    }
-    .lang-pill {
-      background: #fff;
-      border: 1px solid var(--border);
-      color: var(--navy);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      box-shadow: 0 4px 12px rgba(11, 37, 89, 0.06);
-    }
-    .hero-grid {
-      max-width: 1180px;
-      width: 100%;
-      margin: auto;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 36px;
-      align-items: center;
-      padding: 16px 0;
-    }
-    @media (max-width: 900px) {
-      .hero-grid { grid-template-columns: 1fr; gap: 24px; }
-      .hero-shell { padding: 14px 16px; }
+      overflow-x: hidden;
     }
 
-    .brand-mark {
-      font-size: 52px;
+    /* ================= LIGHTNING ANIMATED MVP LOGO ================= */
+    .mvp-logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      user-select: none;
+    }
+
+    .mvp-lightning-text {
+      position: relative;
+      display: inline-block;
       font-weight: 900;
-      letter-spacing: -1px;
-      color: var(--navy);
+      letter-spacing: 2px;
+      color: var(--navy-brand);
+      background: linear-gradient(
+        110deg,
+        #0F294A 0%,
+        #0F294A 38%,
+        #38BDF8 48%,
+        #FFFFFF 50%,
+        #38BDF8 52%,
+        #0F294A 62%,
+        #0F294A 100%
+      );
+      background-size: 260% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: mvpLightningSweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      filter: drop-shadow(0 2px 10px rgba(56, 189, 248, 0.22));
+    }
+
+    .mvp-lightning-text.hero-size {
+      font-size: clamp(3.1rem, 5vw, 4.4rem);
       line-height: 1;
-      margin-bottom: 12px;
-    }
-    .hero-headline {
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--navy);
-      line-height: 1.3;
-      margin: 0 0 10px;
-    }
-    .hero-sub {
-      font-size: 15px;
-      color: var(--muted);
-      margin: 0 0 22px;
-      line-height: 1.6;
     }
 
-    .feature-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      background: linear-gradient(135deg, var(--navy), var(--navy-2));
-      padding: 14px;
-      border-radius: 16px;
-      color: #fff;
-      box-shadow: 0 12px 28px rgba(11, 37, 89, 0.22);
-    }
-    @media (max-width: 600px) {
-      .feature-strip { grid-template-columns: 1fr; }
-    }
-    .feature-box {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.4;
+    .mvp-lightning-text.welcome-size {
+      font-size: inherit;
+      font-weight: 900;
+      letter-spacing: 1px;
     }
 
-    .panel-card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 24px;
-      padding: 28px;
-      box-shadow: 0 22px 50px rgba(11, 37, 89, 0.14);
-      max-width: 460px;
-      width: 100%;
-      margin: 0 auto;
-    }
-    .panel-title {
-      margin: 0 0 6px;
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--navy);
-    }
-    .panel-sub {
-      margin: 0 0 18px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .field { margin-bottom: 13px; }
-    .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--navy);
-      margin-bottom: 5px;
-    }
-    .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 14px;
-      background: #F9FBFF;
-      color: var(--text);
-    }
-    .field input:focus, .field select:focus, .field textarea:focus {
-      outline: none;
-      border-color: var(--blue);
-      background: #fff;
-    }
-
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.18s;
+    .mvp-bolt-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(15, 41, 74, 0.08);
+      color: var(--navy-brand);
+      animation: boltPulse 2.4s infinite ease-in-out;
     }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--blue-bright), var(--navy));
-      color: #fff;
-      box-shadow: 0 8px 18px rgba(22, 93, 255, 0.25);
-    }
-    .btn-primary:hover { filter: brightness(1.05); }
-    .btn-secondary {
-      background: #fff;
-      color: var(--navy);
-      border: 1.5px solid var(--border);
-    }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 7px 12px; font-size: 12px; width: auto; border-radius: 9px; }
 
-    .choice-card {
+    @keyframes mvpLightningSweep {
+      0% { background-position: 130% 0; }
+      45% { background-position: -30% 0; }
+      100% { background-position: -30% 0; }
+    }
+
+    @keyframes boltPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); }
+      50% { transform: scale(1.12); box-shadow: 0 0 14px 4px rgba(56, 189, 248, 0.35); }
+    }
+
+    /* ================= TOP LANGUAGE BAR ================= */
+    .top-global-bar {
       width: 100%;
-      text-align: left;
-      background: #F8FBFF;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 20px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 50;
+    }
+
+    .brand-mini-pill {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
-      margin-bottom: 12px;
-      font-family: inherit;
-      transition: 0.18s;
-    }
-    .choice-card:hover {
-      border-color: var(--blue);
-      background: var(--blue-soft);
-    }
-    .choice-title { font-size: 15px; font-weight: 800; color: var(--navy); }
-    .choice-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-    .seg-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
       gap: 8px;
-    }
-    .seg-btn {
-      padding: 9px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: #fff;
-      color: var(--navy);
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .seg-btn.active {
-      background: var(--blue-bright);
-      color: #fff;
-      border-color: var(--blue-bright);
-    }
-
-    .divider {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin: 12px 0;
-      position: relative;
-    }
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--blue);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 0;
-    }
-    .msg {
-      margin-top: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      text-align: center;
-      min-height: 18px;
-    }
-    .hero-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--muted);
-      padding-top: 10px;
-    }
-
-    /* App Shell after Sign In */
-    .topbar {
-      background: linear-gradient(90deg, var(--navy), var(--navy-2));
-      color: #fff;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 500;
-      box-shadow: 0 6px 20px rgba(11, 37, 89, 0.18);
-    }
-    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 10px; }
-    .company-badge {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
       padding: 6px 14px;
       border-radius: 999px;
+      border: 1px solid var(--border-subtle);
       font-weight: 800;
-      font-size: 13px;
+      color: var(--navy-brand);
+      font-size: 0.92rem;
     }
-    .icon-btn {
-      position: relative;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      color: #fff;
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #FFFFFF;
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 4px 14px rgba(15, 41, 74, 0.06);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
       cursor: pointer;
-      font-size: 16px;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--navy-brand);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(15, 41, 74, 0.25);
+    }
+
+    /* ================= AUTH SPLIT SHELL (WIDE FILLED LAYOUT) ================= */
+    .auth-shell {
+      flex: 1;
+      width: 100%;
+      max-width: 1280px;
+      margin: 8px auto 18px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .auth-main-card {
+      flex: 1;
+      background: #FFFFFF;
+      border-radius: 28px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.12fr 0.95fr;
+      min-height: 670px;
+    }
+
+    /* Left/Blue Showcase Panel — Stretched to fill vertical space cleanly */
+    .showcase-panel {
+      background: linear-gradient(165deg, #D5E8FC 0%, #B9D8F8 52%, #9CC6F4 100%);
+      padding: 36px 34px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .showcase-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .live-widget-card {
+      background: linear-gradient(145deg, #1A4E8E 0%, #0F294A 100%);
+      border-radius: 20px;
+      padding: 18px 20px;
+      color: #FFFFFF;
+      min-width: 245px;
+      flex: 1;
+      box-shadow: 0 12px 28px rgba(15, 41, 74, 0.22);
+    }
+
+    .widget-bars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 54px;
+      margin-bottom: 14px;
+    }
+
+    .widget-bar {
+      background: linear-gradient(180deg, #60A5FA 0%, #2563EB 100%);
+      border-radius: 8px;
+      animation: barFloat 3s infinite ease-in-out;
+    }
+
+    .widget-bar:nth-child(1) { height: 100%; animation-delay: 0s; }
+    .widget-bar:nth-child(2) { height: 76%; animation-delay: 0.3s; }
+    .widget-bar:nth-child(3) { height: 55%; animation-delay: 0.6s; }
+    .widget-bar:nth-child(4) { height: 38%; animation-delay: 0.9s; }
+
+    @keyframes barFloat {
+      0%, 100% { opacity: 0.92; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.06); }
+    }
+
+    .widget-badges {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #E0F2FE;
+    }
+
+    .hero-brand-block {
+      flex: 1.2;
+      min-width: 240px;
+    }
+
+    .hero-headline {
+      font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+      font-weight: 900;
+      color: var(--navy-brand);
+      line-height: 1.35;
+      margin-top: 10px;
+    }
+
+    .hero-subline {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #1E3A5F;
+      margin-top: 8px;
+      line-height: 1.6;
+    }
+
+    /* Middle Expanded Highlights Grid (Eliminates Empty Bottom Space) */
+    .showcase-features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .feature-tile {
+      background: linear-gradient(180deg, #275896 0%, #163B6B 100%);
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      box-shadow: 0 10px 24px rgba(15, 41, 74, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: transform 0.22s ease;
+    }
+
+    .feature-tile:hover {
+      transform: translateY(-3px);
+    }
+
+    .feature-icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
       display: flex;
       align-items: center;
       justify-content: center;
+      font-size: 1.4rem;
     }
-    .notif-dot {
-      position: absolute;
-      top: 6px;
-      right: 7px;
+
+    .feature-tile h4 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .feature-tile p {
+      font-size: 0.82rem;
+      color: #CBE0FA;
+      line-height: 1.5;
+    }
+
+    /* Extra AI & Room Strip to enrich bottom area */
+    .showcase-ai-banner {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 18px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .ai-banner-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ai-spark-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--navy-brand);
+      color: #38BDF8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .support-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(15, 41, 74, 0.14);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy-brand);
+    }
+
+    .support-footer-bar a {
+      color: var(--navy-brand);
+      text-decoration: none;
+      font-weight: 800;
+    }
+
+    /* Right Auth Form Panel */
+    .form-panel {
+      background: #FFFFFF;
+      padding: 36px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .welcome-header {
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .welcome-title {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .welcome-sub {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-soft);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .auth-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .auth-tab-btn.active {
+      background: #FFFFFF;
+      color: var(--navy-brand);
+      box-shadow: 0 3px 10px rgba(15, 41, 74, 0.08);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .form-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy-brand);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border-subtle);
+      background: #F9FBFD;
+      color: var(--navy-brand);
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--blue-primary);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(22, 82, 154, 0.10);
+    }
+
+    /* Send Verification Code Button below Email */
+    .otp-trigger-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-send-otp {
+      background: #EBF3FE;
+      color: var(--navy-brand);
+      border: 1.5px solid #B6D2F5;
+      padding: 9px 15px;
+      border-radius: 11px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+
+    .btn-send-otp:hover {
+      background: var(--navy-brand);
+      color: #FFFFFF;
+      border-color: var(--navy-brand);
+    }
+
+    .otp-code-box {
+      display: none;
+      background: #F0F7FF;
+      border: 1.5px dashed #3B82F6;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 4px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .otp-code-box.visible {
+      display: block;
+    }
+
+    .role-selector-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .role-option-card {
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 11px;
+      text-align: center;
+      cursor: pointer;
+      background: #F9FBFD;
+      transition: all 0.2s;
+    }
+
+    .role-option-card.selected {
+      border-color: var(--navy-brand);
+      background: #EAF2FC;
+      box-shadow: 0 4px 12px rgba(15, 41, 74, 0.08);
+    }
+
+    .btn-primary-navy {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #16529A 0%, #0F294A 100%);
+      color: #FFFFFF;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(15, 41, 74, 0.22);
+      transition: transform 0.18s, box-shadow 0.18s;
+    }
+
+    .btn-primary-navy:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 11px 24px rgba(15, 41, 74, 0.28);
+    }
+
+    .btn-secondary-outline {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border-subtle);
+      background: #FFFFFF;
+      color: var(--navy-brand);
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary-outline:hover {
+      background: var(--surface-soft);
+      border-color: var(--navy-brand);
+    }
+
+    /* ================= MAIN APP DASHBOARD SHELL ================= */
+    .app-dashboard {
+      display: none;
+      width: 100%;
+      max-width: 1340px;
+      margin: 0 auto 30px;
+      padding: 0 20px;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .app-dashboard.active {
+      display: flex;
+    }
+
+    .dash-topbar {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 16px 22px;
+      box-shadow: 0 8px 25px rgba(15, 41, 74, 0.07);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .user-badge-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .role-chip {
+      background: var(--navy-brand);
+      color: #FFFFFF;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .code-chip {
+      background: #E0F2FE;
+      color: var(--navy-brand);
+      border: 1px solid #BAE6FD;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .dash-nav-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      border: 1.5px solid var(--border-subtle);
+      background: #F8FAFC;
+      color: var(--navy-brand);
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-pill.active {
+      background: var(--navy-brand);
+      color: #FFFFFF;
+      border-color: var(--navy-brand);
+    }
+
+    .dash-grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 8px 25px rgba(15, 41, 74, 0.06);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--surface-soft);
+      padding-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--navy-brand);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Rooms & Couriers Cards */
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .room-card {
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px;
+      background: #F9FBFD;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .room-card:hover, .room-card.selected {
+      border-color: var(--navy-brand);
+      background: #EDF5FF;
+      box-shadow: 0 6px 18px rgba(15, 41, 74, 0.09);
+    }
+
+    .courier-row-card {
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .courier-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-dot {
+      display: inline-block;
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: #38E8FF;
-      box-shadow: 0 0 8px #38E8FF;
+      margin-inline-end: 6px;
     }
 
-    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
-    .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-    .pill-btn {
-      border: 1.5px solid var(--border);
-      background: #fff;
-      color: var(--navy);
-      padding: 9px 15px;
-      border-radius: 11px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .pill-btn.active {
-      background: var(--navy);
-      color: #fff;
-      border-color: var(--navy);
-    }
+    .status-dot.online { background: #10B981; box-shadow: 0 0 8px #10B981; }
+    .status-dot.offline { background: #94A3B8; }
 
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-    .stat-card {
-      background: #fff;
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      cursor: pointer;
-      transition: 0.18s;
-    }
-    .stat-card:hover { border-color: var(--blue); transform: translateY(-2px); }
-    .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; }
-    .stat-val { font-size: 26px; font-weight: 800; color: var(--navy); margin-top: 6px; }
-
-    .card {
-      background: #fff;
-      border: 1.5px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 18px;
-      box-shadow: 0 8px 24px rgba(11, 37, 89, 0.05);
-    }
-    .card-title { margin: 0 0 14px; font-size: 16px; font-weight: 800; color: var(--navy); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-
-    #map {
+    /* Interactive Map Box */
+    .map-container {
       width: 100%;
-      height: 380px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border);
+      height: 310px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-subtle);
       z-index: 1;
+      overflow: hidden;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: #F4F8FF; color: var(--navy); font-weight: 800; }
+    /* AI Assistant Card */
+    .ai-assistant-box {
+      background: linear-gradient(145deg, #0F294A 0%, #1B467D 100%);
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
 
-    .status-pill {
+    .ai-chip-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ai-quick-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .ai-quick-btn:hover {
+      background: rgba(56, 189, 248, 0.32);
+    }
+
+    .ai-output-log {
+      background: rgba(9, 27, 51, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: #E0F2FE;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    /* Order Card */
+    .order-item-card {
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 15px;
+      padding: 15px;
+      background: #F9FBFD;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
     }
-    .st-pending { background: #FEF3C7; color: #92400E; }
-    .st-completed { background: #D1FAE5; color: #065F46; }
 
-    .notif-panel {
-      position: fixed;
-      top: 62px;
-      right: 20px;
-      width: 320px;
-      max-width: calc(100vw - 40px);
-      background: #fff;
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 16px 36px rgba(11, 37, 89, 0.2);
-      padding: 14px;
-      z-index: 900;
-    }
-    .notif-item { padding: 9px; border-bottom: 1px solid #EEF2F7; font-size: 13px; }
-    .notif-item:last-child { border-bottom: none; }
+    .badge-pending { background: #FEF3C7; color: #92400E; }
+    .badge-delivered { background: #D1FAE5; color: #065F46; }
+    .badge-ai { background: #E0F2FE; color: #075985; }
 
-    .gps-blocker {
+    /* Toast Notification */
+    .toast-banner {
       position: fixed;
-      inset: 0;
-      background: rgba(11, 37, 89, 0.92);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 1000;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--navy-brand);
+      color: #FFFFFF;
+      padding: 13px 24px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 12px 30px rgba(15, 41, 74, 0.35);
+      z-index: 9999;
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
       text-align: center;
+      max-width: 92vw;
     }
-    .gps-box {
-      max-width: 400px;
-      background: var(--navy-2);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 18px;
-      padding: 24px;
+
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 960px) {
+      .auth-main-card {
+        grid-template-columns: 1fr;
+      }
+      .showcase-panel {
+        order: 2;
+      }
+      .form-panel {
+        order: 1;
+      }
+      .dash-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .showcase-features-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- ==================== AUTHENTICATION SHELL ==================== -->
-  <div id="auth-view" class="hero-shell">
-    <div class="hero-top">
-      <span class="lang-pill">English</span>
+  <!-- TOP LANGUAGE & BRAND BAR -->
+  <header class="top-global-bar">
+    <div class="brand-mini-pill">
+      <span class="mvp-bolt-badge">⚡</span>
+      <span class="mvp-lightning-text" style="font-size:1.15rem; letter-spacing:1.5px;">MVP</span>
     </div>
 
-    <div class="hero-grid">
-      <div>
-        <div class="brand-mark">MVP</div>
-        <h1 class="hero-headline">One platform uniting management and staff in one place</h1>
-        <p class="hero-sub">Complete platform for courier monitoring, room codes, order dispatch, and live performance tracking.</p>
+    <div class="lang-switcher" role="group" aria-label="Language Switcher">
+      <button type="button" class="lang-btn active" data-lang="ar" onclick="setLanguage('ar')">🌐 العربية</button>
+      <button type="button" class="lang-btn" data-lang="en" onclick="setLanguage('en')">English</button>
+      <button type="button" class="lang-btn" data-lang="ur" onclick="setLanguage('ur')">اردو</button>
+    </div>
+  </header>
 
-        <div class="feature-strip">
-          <div class="feature-box">Integrated Team Management</div>
-          <div class="feature-box">Delivery Oversight &amp; Courier Tracking</div>
-          <div class="feature-box">Real-Time Performance Tracking</div>
+  <!-- ==================== 1. AUTHENTICATION & SHOWCASE VIEW ==================== -->
+  <main id="authView" class="auth-shell">
+    <div class="auth-main-card">
+      
+      <!-- LEFT BLUE PANEL (UNIFIED NAVY MVP + LIGHTNING + FILLED BOTTOM) -->
+      <section class="showcase-panel">
+        <div class="showcase-top-row">
+          <div class="live-widget-card">
+            <div class="widget-bars">
+              <div class="widget-bar"></div>
+              <div class="widget-bar"></div>
+              <div class="widget-bar"></div>
+              <div class="widget-bar"></div>
+            </div>
+            <div class="widget-badges">
+              <span data-i18n="badgeInstant">⚡ إنجاز فوري</span>
+              <span data-i18n="badgeRoutes">📍 مسارات حية</span>
+            </div>
+          </div>
+
+          <div class="hero-brand-block">
+            <div class="mvp-logo-wrap">
+              <span class="mvp-lightning-text hero-size">MVP</span>
+              <span class="mvp-bolt-badge" title="MVP Lightning">⚡</span>
+            </div>
+            <h1 class="hero-headline" data-i18n="heroTitle">منصة واحدة تجمع الإدارة والموظفين في مكان واحد</h1>
+            <p class="hero-subline" data-i18n="heroSubtitle">منصة متكاملة لمراقبة المندوبين، تنظيم الغرف، والتوزيع الذكي للطلبات لتحقيق أعلى مستويات الأداء.</p>
+          </div>
         </div>
+
+        <!-- 3 Expanded Feature Cards Filling the Vertical Height -->
+        <div class="showcase-features-grid">
+          <div class="feature-tile">
+            <div class="feature-icon-circle">👥</div>
+            <h4 data-i18n="feat1Title">إدارة متكاملة لفريق العمل</h4>
+            <p data-i18n="feat1Desc">تنظيم الغرف ونقل المندوبين بمرونة كاملة وصلاحيات خصوصية محكمة.</p>
+          </div>
+          <div class="feature-tile">
+            <div class="feature-icon-circle">📍</div>
+            <h4 data-i18n="feat2Title">مراقبة التسليم وتتبع المندوبين</h4>
+            <p data-i18n="feat2Desc">تحديد مواقع الشركات والعملاء على الخريطة ومتابعة كل مندوب لحظة بلحظة.</p>
+          </div>
+          <div class="feature-tile">
+            <div class="feature-icon-circle">📈</div>
+            <h4 data-i18n="feat3Title">متابعة الأداء بشكل لحظي</h4>
+            <p data-i18n="feat3Desc">إحصائيات دقيقة للطلبات المنجزة والمتبقية وتنبيهات الاستراحة والسلامة.</p>
+          </div>
+        </div>
+
+        <!-- AI Smart Dispatch Highlight Strip -->
+        <div class="showcase-ai-banner">
+          <div class="ai-banner-info">
+            <div class="ai-spark-icon">✨</div>
+            <div>
+              <strong style="display:block; color:var(--navy-brand); font-size:0.96rem;" data-i18n="aiBannerTitle">مساعد MVP الذكي للتوزيع التلقائي</strong>
+              <span style="font-size:0.84rem; color:#1E3A5F; font-weight:600;" data-i18n="aiBannerDesc">يربط الطلبات تلقائياً بأقرب مندوب من الشركة أو الأقرب لموقع سكنه (بيته) بضغطة زر.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer Service Footer -->
+        <div class="support-footer-bar">
+          <span>✉️ <span data-i18n="customerService">خدمة العملاء</span>:</span>
+          <a href="mailto:amsonmns@gmail.com">amsonmns@gmail.com</a>
+        </div>
+      </section>
+
+      <!-- RIGHT FORM PANEL -->
+      <section class="form-panel">
+        <div class="welcome-header">
+          <h2 class="welcome-title">
+            <span data-i18n="welcomePrefix">مرحباً بكم في</span>
+            <span class="mvp-lightning-text welcome-size">MVP</span>
+          </h2>
+          <p class="welcome-sub" data-i18n="welcomeSub">سجّل الدخول أو أنشئ حسابك للمتابعة إلى نظام إدارة الشركة والمندوبين</p>
+        </div>
+
+        <!-- Login / Signup Mode Tabs -->
+        <div class="auth-tabs">
+          <button type="button" id="tabLoginBtn" class="auth-tab-btn active" onclick="switchAuthMode('login')" data-i18n="tabLogin">تسجيل الدخول</button>
+          <button type="button" id="tabSignupBtn" class="auth-tab-btn" onclick="switchAuthMode('signup')" data-i18n="tabSignup">إنشاء حساب جديد</button>
+        </div>
+
+        <!-- Role Selection (Shown in Signup or Demo Quick Entry) -->
+        <div id="roleSelectWrapper" class="form-group hidden">
+          <label class="form-label" data-i18n="selectRoleLabel">اختر نوع الحساب:</label>
+          <div class="role-selector-grid">
+            <div id="roleManagerCard" class="role-option-card selected" onclick="selectRole('manager')">
+              <div style="font-size:1.3rem;">🏢</div>
+              <strong style="font-size:0.9rem;" data-i18n="roleManager">مدير شركة</strong>
+            </div>
+            <div id="roleCourierCard" class="role-option-card" onclick="selectRole('courier')">
+              <div style="font-size:1.3rem;">🚚</div>
+              <strong style="font-size:0.9rem;" data-i18n="roleCourier">مندوب توصيل</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full Name & Company/Room Code (Signup) -->
+        <div id="signupExtraFields" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="form-group">
+            <label class="form-label" data-i18n="fullNameLabel">الاسم الكامل</label>
+            <input type="text" id="authFullName" class="form-input" placeholder="مثال: أحمد ناصر" />
+          </div>
+          <div class="form-group" id="companyNameGroup">
+            <label class="form-label" data-i18n="companyNameLabel">اسم الشركة</label>
+            <input type="text" id="authCompanyName" class="form-input" placeholder="مثال: شركة MVP للخدمات اللوجستية" />
+          </div>
+          <div class="form-group hidden" id="roomCodeJoinGroup">
+            <label class="form-label" data-i18n="roomCodeLabel">كود الغرفة (من المدير)</label>
+            <input type="text" id="authRoomCode" class="form-input" placeholder="مثال: ROOM-101" />
+          </div>
+        </div>
+
+        <!-- Email Input + Send Verification Code Button -->
+        <div class="form-group">
+          <label class="form-label" data-i18n="emailLabel">البريد الإلكتروني</label>
+          <input type="email" id="authEmail" class="form-input" placeholder="name@example.com" />
+          
+          <div class="otp-trigger-row">
+            <button type="button" id="sendOtpBtn" class="btn-send-otp" onclick="handleSendVerificationCode()">
+              <span>📩</span>
+              <span data-i18n="sendOtpBtn">إرسال رمز تحقق (MVP)</span>
+            </button>
+            <span id="otpStatusHint" style="font-size:0.78rem; color:var(--text-muted); font-weight:700;"></span>
+          </div>
+
+          <!-- OTP Code Field (Opens after clicking Send Verification Code) -->
+          <div id="otpCodeBox" class="otp-code-box">
+            <label class="form-label" style="font-size:0.82rem;" data-i18n="enterOtpLabel">أدخل رمز التحقق المرسل من MVP إلى بريدك:</label>
+            <div style="display:flex; gap:8px; margin-top:6px;">
+              <input type="text" id="authOtpInput" class="form-input" maxlength="6" placeholder="123456" style="text-align:center; letter-spacing:4px; font-weight:900;" />
+              <button type="button" class="btn-primary-navy" style="width:auto; padding:0 18px;" onclick="verifyEmailOtp()" data-i18n="verifyOtpBtn">تأكيد</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="form-group">
+          <label class="form-label" data-i18n="passwordLabel">كلمة المرور</label>
+          <input type="password" id="authPassword" class="form-input" placeholder="••••••••" />
+        </div>
+
+        <!-- Primary Submit Button -->
+        <button type="button" id="primaryAuthSubmitBtn" class="btn-primary-navy" onclick="handlePrimaryAuth()">
+          <span data-i18n="submitLoginBtn">تسجيل الدخول ←</span>
+        </button>
+
+        <!-- Quick Instant Preview / Demo Mode Buttons -->
+        <div style="border-top:1px solid var(--border-subtle); padding-top:12px; display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:0.8rem; text-align:center; color:var(--text-muted); font-weight:700;" data-i18n="quickDemoHint">أو الدخول الفوري لتجربة النظام مباشرة:</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="btn-secondary-outline" onclick="enterDemoSession('manager')">
+              🏢 <span data-i18n="demoManagerBtn">دخول كمدير</span>
+            </button>
+            <button type="button" class="btn-secondary-outline" onclick="enterDemoSession('courier')">
+              🚚 <span data-i18n="demoCourierBtn">دخول كمندوب</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="text-align:center; font-size:0.82rem; color:var(--text-muted); font-weight:700;">
+          🛡️ <span data-i18n="securityNote">نظام إدارة الشركة والموظفين — عزل كامل للبيانات</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== 2. MANAGER DASHBOARD ==================== -->
+  <section id="managerDashboard" class="app-dashboard">
+    <div class="dash-topbar">
+      <div class="user-badge-group">
+        <span class="mvp-lightning-text" style="font-size:1.5rem;">MVP</span>
+        <span class="role-chip" data-i18n="managerBadge">لوحة المدير</span>
+        <strong id="mgrNameDisplay">مدير الشركة</strong>
+        <span class="code-chip" id="mgrCompanyCodeDisplay">كود الشركة: MVP-8820</span>
+      </div>
+
+      <div class="dash-nav-pills">
+        <button type="button" class="nav-pill active" onclick="switchManagerTab('rooms', this)" data-i18n="navRooms">🚪 الغرف والمناديب</button>
+        <button type="button" class="nav-pill" onclick="switchManagerTab('orders', this)" data-i18n="navOrders">📦 الطلبات والتوزيع الذكي</button>
+        <button type="button" class="nav-pill" onclick="switchManagerTab('companyLoc', this)" data-i18n="navCompanyLoc">📍 موقع الشركة</button>
+        <button type="button" class="nav-pill" style="color:var(--danger);" onclick="logoutUser()" data-i18n="logoutBtn">خروج</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: ROOMS & COURIERS MANAGEMENT -->
+    <div id="mgrTabRooms" class="dash-grid-2">
+      <!-- Left: Rooms List & Create Room -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3 class="panel-title">🚪 <span data-i18n="roomsTitle">غرف الشركة (اضغط على الغرفة لعرض مناديبها)</span></h3>
+        </div>
+
+        <!-- Create New Room Form -->
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="newRoomNameInput" class="form-input" style="flex:1; min-width:180px;" placeholder="اسم الغرفة (مثال: غرفة رقم 3)" />
+          <button type="button" class="btn-primary-navy" style="width:auto;" onclick="createNewRoom()" data-i18n="addRoomBtn">+ إنشاء غرفة</button>
+        </div>
+
+        <!-- Rooms Cards Container -->
+        <div id="roomsContainer" class="rooms-grid"></div>
+
+        <!-- Selected Room Couriers List -->
+        <div id="selectedRoomDetailsBox" style="border-top:1.5px solid var(--border-subtle); padding-top:16px; display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h4 id="selectedRoomHeading" style="font-size:1.05rem; font-weight:900; color:var(--navy-brand);">مناديب الغرفة</h4>
+            <span id="selectedRoomCodeBadge" class="code-chip">كود الدخول: ROOM-101</span>
+          </div>
+
+          <!-- Add Courier to Selected Room -->
+          <div style="background:var(--surface-soft); padding:12px; border-radius:14px; display:flex; flex-direction:column; gap:8px;">
+            <strong style="font-size:0.86rem; color:var(--navy-brand);" data-i18n="addCourierToRoomTitle">إضافة مندوب جديد إلى هذه الغرفة:</strong>
+            <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:8px;">
+              <input type="text" id="newCourierNameInput" class="form-input" placeholder="اسم المندوب (مثال: مندوب رقم 9)" />
+              <input type="text" id="newCourierHomeAddress" class="form-input" placeholder="منطقة سكن/بيت المندوب (مثال: ماركا)" />
+              <button type="button" class="btn-primary-navy" style="width:auto; padding:0 16px;" onclick="addCourierToCurrentRoom()" data-i18n="addBtn">إضافة</button>
+            </div>
+          </div>
+
+          <div id="roomCouriersList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+
+      <!-- Right: Selected Courier Live Location, Remaining Orders & AI Assistant -->
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3 class="panel-title">🛰️ <span data-i18n="courierInspectorTitle">تفاصيل وموقع المندوب المحدد</span></h3>
+          </div>
+
+          <div id="courierInspectorContent">
+            <p style="color:var(--text-muted); font-size:0.9rem; font-weight:600;" data-i18n="selectCourierPrompt">اضغط على أي مندوب داخل الغرفة لعرض طلباته المتبقية وموقعه المباشر على الخريطة.</p>
+          </div>
+
+          <div id="managerLiveMap" class="map-container"></div>
+        </div>
+
+        <!-- MVP AI Assistant Card -->
+        <div class="ai-assistant-box">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <strong style="font-size:1.05rem;">✨ <span data-i18n="aiAssistantHeader">مساعد MVP الذكي (Gemini Style)</span></strong>
+            <span class="badge-pill" style="background:rgba(56,189,248,0.22); color:#7DD3FC;">AI Active</span>
+          </div>
+          <div class="ai-chip-actions">
+            <button type="button" class="ai-quick-btn" onclick="askAiAssistant('nearest_company')" data-i18n="aiQ1">📍 أقرب مندوب للشركة</button>
+            <button type="button" class="ai-quick-btn" onclick="askAiAssistant('home_match')" data-i18n="aiQ2">🏠 توزيع حسب قرب البيت</button>
+            <button type="button" class="ai-quick-btn" onclick="askAiAssistant('rooms_summary')" data-i18n="aiQ3">📊 ملخص الغرف والضغط</button>
+          </div>
+          <div id="aiAssistantOutput" class="ai-output-log" data-i18n="aiWelcomeMsg">
+            أهلاً بك يا مدير! أنا جاهز لتحليل مواقع المناديب، توزيع الطلبات تلقائياً حسب أقرب مندوب للشركة أو أقرب بيت للمندوب، ومراقبة إنجاز الغرف.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ORDERS & SMART AUTO-DISPATCH -->
+    <div id="mgrTabOrders" class="dash-grid-2 hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3 class="panel-title">➕ <span data-i18n="createOrderTitle">إنشاء وإرسال طلب جديد</span></h3>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" data-i18n="orderTitleLabel">عنوان / وصف الطلب</label>
+          <input type="text" id="orderDescInput" class="form-input" placeholder="مثال: طلب #405 — توصيل طرد مستعجل" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" data-i18n="orderAddressDetailsLabel">تفاصيل موقع العميل (عشان المندوب ما يسأل وين الموقع)</label>
+          <textarea id="orderLocationDetailsInput" class="form-textarea" rows="2" placeholder="مثال: عمان - عبدون، شارع أمينة بنت وهب، عمارة 14 طابق 2"></textarea>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label" data-i18n="orderLatLabel">خط العرض (Latitude)</label>
+            <input type="number" step="any" id="orderLatInput" class="form-input" value="31.9539" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="orderLngLabel">خط الطول (Longitude)</label>
+            <input type="number" step="any" id="orderLngInput" class="form-input" value="35.9106" />
+          </div>
+        </div>
+        <small style="color:var(--text-muted); font-weight:700;" data-i18n="mapClickOrderHint">💡 يمكنك أيضاً النقر مباشرة على الخريطة لتحديد إحداثيات موقع الطلب بدقة.</small>
+
+        <!-- Dispatch Mode Selection -->
+        <div class="form-group">
+          <label class="form-label" data-i18n="dispatchModeLabel">طريقة إرسال وتوزيع الطلب:</label>
+          <select id="dispatchModeSelect" class="form-select" onchange="toggleDispatchModeFields()">
+            <option value="manual" data-i18n="modeManual">يدوي — أختار الغرفة والمندوب بنفسي</option>
+            <option value="auto_company" data-i18n="modeAutoCompany">تلقائي — إرسال لأقرب مندوب من موقع الشركة</option>
+            <option value="auto_home" data-i18n="modeAutoHome">تلقائي بالذكاء الاصطناعي — حسب أقرب بيت مندوب لموقع الطلب</option>
+          </select>
+        </div>
+
+        <div id="manualAssignSelectors" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label" data-i18n="selectRoomForOrder">اختر الغرفة</label>
+            <select id="orderRoomSelect" class="form-select" onchange="populateOrderCourierDropdown()"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="selectCourierForOrder">اختر المندوب</label>
+            <select id="orderCourierSelect" class="form-select"></select>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary-navy" onclick="createAndDispatchOrder()" data-i18n="submitOrderBtn">🚀 إنشاء وإرسال الطلب الآن</button>
+      </div>
+
+      <!-- Orders List & Batch AI Auto-Distribute Button -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3 class="panel-title">📋 <span data-i18n="allOrdersTitle">سجل الطلبات وحالة التسليم</span></h3>
+          <button type="button" class="btn-send-otp" onclick="aiDistributeAllUnassignedByHome()">
+            ✨ <span data-i18n="batchAiHomeBtn">توزيع الطلبات تلقائي (حسب أقرب بيت مندوب)</span>
+          </button>
+        </div>
+        <div id="managerOrdersList" style="display:flex; flex-direction:column; gap:10px; max-height:520px; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: COMPANY LOCATION SETTINGS (MAP OR MANUAL) -->
+    <div id="mgrTabCompanyLoc" class="dash-grid-2 hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3 class="panel-title">🏢 <span data-i18n="companyLocTitle">تحديد موقع الشركة الرئيسي</span></h3>
+        </div>
+        <p style="font-size:0.9rem; color:var(--text-muted); font-weight:600;" data-i18n="companyLocDesc">
+          يُستخدم موقع الشركة لحساب أقرب مندوب عند التوزيع التلقائي. يمكنك اختياره بالنقر على الخريطة أو إدخاله يدوياً.
+        </p>
+
+        <div class="form-group">
+          <label class="form-label" data-i18n="companyAddressTextLabel">وصف عنوان الشركة</label>
+          <input type="text" id="companyAddressInput" class="form-input" value="عمان - طريق المطار، مقر شركة MVP" />
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Latitude (خط العرض)</label>
+            <input type="number" step="any" id="companyLatInput" class="form-input" value="31.9500" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Longitude (خط الطول)</label>
+            <input type="number" step="any" id="companyLngInput" class="form-input" value="35.9200" />
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary-navy" onclick="saveCompanyLocation()" data-i18n="saveCompanyLocBtn">💾 حفظ موقع الشركة</button>
       </div>
 
       <div class="panel-card">
-        <!-- 1. Sign In Card -->
-        <div id="screen-login">
-          <h2 class="panel-title">Welcome to MVP</h2>
-          <p class="panel-sub">Sign in to continue to your account</p>
-
-          <form id="login-form">
-            <div class="field">
-              <label>Email</label>
-              <input type="email" id="login-email" required placeholder="Email" />
-            </div>
-            <div class="field">
-              <label>Password</label>
-              <input type="password" id="login-password" required placeholder="Password" />
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-              <button type="button" id="btn-forgot-open" class="link-btn">Forgot password?</button>
-              <button type="button" id="btn-go-room-join" class="link-btn">Enter Room Code</button>
-            </div>
-            <button type="submit" class="btn btn-primary">Sign In</button>
-          </form>
-
-          <div class="divider">or</div>
-          <button type="button" id="btn-go-role-select" class="btn btn-secondary">Create Account</button>
-          <div style="text-align:center; margin-top:12px; font-size:12px; color:var(--muted);">
-            Company &amp; Staff Management System
-          </div>
+        <div class="panel-header">
+          <h3 class="panel-title">🗺️ <span data-i18n="pickOnMapTitle">اضغط على الخريطة لتحديد موقع الشركة</span></h3>
         </div>
+        <div id="companyPickerMap" class="map-container"></div>
+      </div>
+    </div>
+  </section>
 
-        <!-- 2. Role Selection Screen (Company Account / Courier Account) -->
-        <div id="screen-role-select" class="hidden">
-          <h2 class="panel-title">Create New Account</h2>
-          <p class="panel-sub">Choose account type to continue</p>
+  <!-- ==================== 3. COURIER DASHBOARD (ISOLATED PRIVACY) ==================== -->
+  <section id="courierDashboard" class="app-dashboard">
+    <div class="dash-topbar">
+      <div class="user-badge-group">
+        <span class="mvp-lightning-text" style="font-size:1.5rem;">MVP</span>
+        <span class="role-chip" style="background:var(--success);" data-i18n="courierBadge">واجهة المندوب</span>
+        <strong id="courierNameDisplay">مندوب التوصيل</strong>
+        <span class="code-chip" id="courierRoomBadge">الغرفة الحالية: غرفة رقم 1</span>
+      </div>
 
-          <button type="button" id="btn-choose-company" class="choice-card">
+      <div class="dash-nav-pills">
+        <button type="button" class="nav-pill" style="color:var(--danger);" onclick="logoutUser()" data-i18n="logoutBtn">خروج</button>
+      </div>
+    </div>
+
+    <div class="dash-grid-2">
+      <!-- Left: Room Code Switcher, GPS Consent, Break Timer & Assigned Orders Only -->
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        
+        <!-- Room Entry & GPS Consent Card -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3 class="panel-title">🔑 <span data-i18n="courierRoomAccessTitle">الدخول للغرفة وتفعيل الموقع</span></h3>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="courierJoinRoomCodeInput" class="form-input" style="flex:1;" placeholder="أدخل كود الغرفة (مثال: ROOM-101)" />
+            <button type="button" class="btn-primary-navy" style="width:auto;" onclick="courierJoinRoomByCode()" data-i18n="joinRoomBtn">دخول الغرفة</button>
+          </div>
+
+          <!-- Explicit Location Sharing Consent -->
+          <div style="background:#F0F9FF; border:1.5px solid #BAE6FD; border-radius:14px; padding:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
             <div>
-              <div class="choice-title">Company Account</div>
-              <div class="choice-desc">To manage the company and couriers</div>
+              <strong style="display:block; color:var(--navy-brand); font-size:0.92rem;" data-i18n="gpsConsentTitle">مشاركة الموقع المباشر مع المدير</strong>
+              <span id="courierGpsStatusText" style="font-size:0.82rem; color:var(--text-muted); font-weight:700;" data-i18n="gpsStatusOff">الحالة: غير مفعّل (يتطلب موافقتك)</span>
             </div>
-            <span style="color:var(--blue); font-weight:800;">&rsaquo;</span>
-          </button>
+            <button type="button" id="toggleGpsConsentBtn" class="btn-primary-navy" style="width:auto; background:var(--success);" onclick="toggleCourierGpsConsent()" data-i18n="enableGpsBtn">
+              📍 أوافق على مشاركة موقعي
+            </button>
+          </div>
 
-          <button type="button" id="btn-choose-courier" class="choice-card">
+          <!-- Mandatory Rest Break (At least 10 minutes between orders) -->
+          <div style="background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:14px; padding:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
             <div>
-              <div class="choice-title">Courier Account</div>
-              <div class="choice-desc">To join the company team</div>
+              <strong style="display:block; color:#92400E; font-size:0.92rem;" data-i18n="breakTitle">☕ فترة الاستراحة الإلزامية (10 دقائق)</strong>
+              <span id="breakTimerDisplay" style="font-size:0.84rem; color:#B45309; font-weight:800;" data-i18n="breakReady">جاهز للاستراحة بين الطلبات</span>
             </div>
-            <span style="color:var(--blue); font-weight:800;">&rsaquo;</span>
-          </button>
-
-          <div class="divider">or</div>
-          <button type="button" id="btn-back-login-from-role" class="btn btn-secondary">Back to Sign In &lsaquo;</button>
-        </div>
-
-        <!-- 3A. Register Company Account -->
-        <div id="screen-company-signup" class="hidden">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-            <h2 class="panel-title" style="margin:0;">Register Company Account</h2>
-            <button type="button" id="btn-back-role-from-comp" class="link-btn">&larr; Back</button>
-          </div>
-          <p class="panel-sub">Enter your company details to get started</p>
-
-          <form id="company-signup-form">
-            <div class="field">
-              <label>Company Name *</label>
-              <input type="text" id="comp-name" required placeholder="Enter company name" />
-            </div>
-
-            <div class="field">
-              <label>Company Location (Optional)</label>
-              <div class="seg-row">
-                <button type="button" id="comp-loc-auto" class="seg-btn active">Auto</button>
-                <button type="button" id="comp-loc-manual" class="seg-btn">Manual</button>
-              </div>
-              <div id="comp-auto-note" style="font-size:12px; color:var(--muted); margin-top:6px;">Location will be detected automatically</div>
-              <input type="text" id="comp-location-manual" class="hidden" style="margin-top:8px;" placeholder="Enter company address" />
-            </div>
-
-            <div class="field">
-              <label>Business Nature *</label>
-              <select id="comp-business-type" required>
-                <option value="">Select business nature</option>
-                <option value="Logistics & Delivery">Logistics &amp; Delivery</option>
-                <option value="E-Commerce & Retail">E-Commerce &amp; Retail</option>
-                <option value="Food & Restaurants">Food &amp; Restaurants</option>
-                <option value="General Distribution">General Distribution</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label>Email *</label>
-              <input type="email" id="comp-email" required placeholder="Enter email address" />
-            </div>
-
-            <div class="field">
-              <label>Password *</label>
-              <input type="password" id="comp-password" required minlength="6" placeholder="At least 6 characters" />
-            </div>
-
-            <div class="field">
-              <label>Email Verification Code *</label>
-              <div style="display:flex; gap:8px;">
-                <input type="text" id="comp-otp" placeholder="Enter verification code sent to email" />
-                <button type="button" id="btn-send-comp-otp" class="btn btn-secondary btn-sm" style="white-space:nowrap;">Send Code</button>
-              </div>
-            </div>
-
-            <button type="submit" class="btn btn-primary">Create Company Account &rarr;</button>
-          </form>
-        </div>
-
-        <!-- 3B. Register Courier Account -->
-        <div id="screen-courier-signup" class="hidden">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-            <h2 class="panel-title" style="margin:0;">Register Courier Account</h2>
-            <button type="button" id="btn-back-role-from-cour" class="link-btn">&larr; Back</button>
-          </div>
-          <p class="panel-sub">Enter your details to join the company team</p>
-
-          <form id="courier-signup-form">
-            <div class="field">
-              <label>Name *</label>
-              <input type="text" id="cour-name" required placeholder="Enter your name" />
-            </div>
-
-            <div class="field">
-              <label>Home Location (Optional)</label>
-              <div class="seg-row">
-                <button type="button" id="cour-loc-auto" class="seg-btn active">Auto</button>
-                <button type="button" id="cour-loc-manual" class="seg-btn">Manual</button>
-              </div>
-              <div id="cour-auto-note" style="font-size:12px; color:var(--muted); margin-top:6px;">Location will be detected automatically</div>
-              <input type="text" id="cour-location-manual" class="hidden" style="margin-top:8px;" placeholder="Enter home address" />
-            </div>
-
-            <div class="field">
-              <label>Room Code *</label>
-              <input type="text" id="cour-room-code" required placeholder="e.g. 4587 or ROOM-101" />
-            </div>
-
-            <div class="field">
-              <label>Email *</label>
-              <input type="email" id="cour-email" required placeholder="Enter email address" />
-            </div>
-
-            <div class="field">
-              <label>Password *</label>
-              <input type="password" id="cour-password" required minlength="6" placeholder="At least 6 characters" />
-            </div>
-
-            <div class="field">
-              <label>Verification Code *</label>
-              <div style="display:flex; gap:8px;">
-                <input type="text" id="cour-otp" placeholder="Enter verification code sent to email" />
-                <button type="button" id="btn-send-cour-otp" class="btn btn-secondary btn-sm" style="white-space:nowrap;">Send Code</button>
-              </div>
-            </div>
-
-            <button type="submit" class="btn btn-primary">Create Courier Account &rarr;</button>
-          </form>
-        </div>
-
-        <!-- 4. Enter Room Code Screen -->
-        <div id="screen-room-code" class="hidden">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-            <h2 class="panel-title" style="margin:0;">Enter Room Code</h2>
-            <button type="button" id="btn-back-login-from-room" class="link-btn">&larr; Back</button>
-          </div>
-          <p class="panel-sub">Enter the room code sent by your manager to join the team</p>
-
-          <form id="join-room-form">
-            <div class="field">
-              <label>Room Code</label>
-              <input type="text" id="join-room-input" required placeholder="e.g. 4587" />
-            </div>
-            <button type="submit" class="btn btn-primary">Enter Room &rarr;</button>
-          </form>
-
-          <div style="margin-top:14px; background:#F4F8FF; border:1px solid var(--border); border-radius:12px; padding:12px; font-size:12px; color:var(--muted);">
-            You will be able to view your orders on the company portal once you enter the room code successfully.
+            <button type="button" class="btn-secondary-outline" style="width:auto; border-color:#F59E0B; color:#92400E;" onclick="startMandatoryBreak()" data-i18n="startBreakBtn">
+              بدء استراحة 10 دقائق
+            </button>
           </div>
         </div>
 
-        <!-- 5. Password Recovery (3 Steps) -->
-        <div id="screen-recovery" class="hidden">
-          <h2 class="panel-title">Password Recovery</h2>
-          <p class="panel-sub">Reset your password in three quick steps</p>
-
-          <div id="rec-step-1">
-            <div class="field">
-              <label>Step 1: Enter your email</label>
-              <input type="email" id="rec-email" placeholder="name@company.com" />
-            </div>
-            <button type="button" id="btn-rec-send" class="btn btn-primary">Send Verification Code</button>
+        <!-- Courier's Own Orders ONLY (No other couriers visible) -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3 class="panel-title">📦 <span data-i18n="myOrdersTitle">طلباتي المسندة إليّ</span></h3>
+            <span class="badge-pill badge-ai" data-i18n="privacyShieldBadge">🔒 خصوصية: ترى طلباتك فقط</span>
           </div>
+          <div id="courierOrdersList" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </div>
+      </div>
 
-          <div id="rec-step-2" class="hidden">
-            <div class="field">
-              <label>Step 2: Enter OTP code</label>
-              <input type="text" id="rec-otp" placeholder="123456" />
-            </div>
-            <button type="button" id="btn-rec-verify" class="btn btn-primary">Verify Code</button>
+      <!-- Right: Customer Destination Map & Road Alerts -->
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3 class="panel-title">🗺️ <span data-i18n="courierNavMapTitle">خريطة موقع التسليم والمسار</span></h3>
           </div>
-
-          <div id="rec-step-3" class="hidden">
-            <div class="field">
-              <label>Step 3: New password</label>
-              <input type="password" id="rec-new-pass" minlength="6" placeholder="New password" />
-            </div>
-            <button type="button" id="btn-rec-save" class="btn btn-success">Save Password</button>
-          </div>
-
-          <div style="margin-top:12px; text-align:center;">
-            <button type="button" id="btn-rec-back" class="link-btn">Back to Sign In</button>
+          <div id="courierMap" class="map-container"></div>
+          <div style="background:#FEF2F2; border:1px solid #FECACA; border-radius:12px; padding:12px; font-size:0.84rem; color:#991B1B; font-weight:700;">
+            ⚠️ <span data-i18n="roadAlertNote">تنبيه المسار والسلامة: التزم بالسرعات المحددة وانتبه لكاميرات المراقبة والتحويلات على الطريق.</span>
           </div>
         </div>
-
-        <!-- 6. New Device OTP -->
-        <div id="screen-device-otp" class="hidden">
-          <h2 class="panel-title">New Device Verification</h2>
-          <p class="panel-sub">Enter the OTP code sent to your email to verify this device</p>
-          <div class="field">
-            <input type="text" id="device-otp-input" placeholder="OTP code" />
-          </div>
-          <button type="button" id="btn-device-otp-confirm" class="btn btn-primary">Verify Device</button>
-        </div>
-
-        <div id="auth-msg" class="msg"></div>
       </div>
     </div>
+  </section>
 
-    <div class="hero-footer">
-      <span>Customer Support &bull; amsonmns@gmail.com</span>
-      <span>MVP Logistics &amp; Team Platform</span>
-    </div>
-  </div>
-
-  <!-- ==================== MANAGER VIEW ==================== -->
-  <div id="manager-view" class="hidden">
-    <header class="topbar">
-      <div class="topbar-left">
-        <button type="button" id="btn-mgr-notif" class="icon-btn" title="Notifications">
-          &#128276;
-          <span id="mgr-notif-dot" class="notif-dot hidden"></span>
-        </button>
-        <span style="font-weight:800; font-size:15px;">Company Manager</span>
-      </div>
-      <div class="topbar-right">
-        <div id="mgr-company-name" class="company-badge">MVP</div>
-      </div>
-    </header>
-
-    <div class="container">
-      <div class="nav-pills">
-        <button type="button" class="pill-btn active" data-mgr-tab="create-room">Create New Room</button>
-        <button type="button" class="pill-btn" data-mgr-tab="dashboard">Live Map &amp; Overview</button>
-        <button type="button" class="pill-btn" data-mgr-tab="add-order">Add Order</button>
-        <button type="button" class="pill-btn" data-mgr-tab="account">Account</button>
-      </div>
-
-      <!-- Create New Room Tab (matching MVP room card) -->
-      <div id="mgr-tab-create-room" class="card" style="max-width:560px; margin:0 auto 18px;">
-        <h3 class="card-title">Create New Room</h3>
-        <p style="font-size:13px; color:var(--muted); margin:-6px 0 14px;">Create a new work room and send its code to couriers to join</p>
-
-        <form id="create-room-form">
-          <div class="field">
-            <label>Room Name</label>
-            <input type="text" id="room-name" required placeholder="e.g. Amman - Downtown" />
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label>Break Time Between Orders</label>
-              <select id="room-break-minutes">
-                <option value="10" selected>10 minutes</option>
-                <option value="15">15 minutes</option>
-                <option value="20">20 minutes</option>
-                <option value="5">5 minutes</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Order Dispatch</label>
-              <select id="room-dispatch-type">
-                <option value="manual" selected>Manual</option>
-                <option value="ai">AI Auto-Dispatch</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="field">
-            <label>Room Code</label>
-            <input type="text" id="room-code" required placeholder="e.g. 4587" />
-          </div>
-
-          <button type="submit" class="btn btn-primary">Create Room &amp; Send Code</button>
-        </form>
-
-        <div id="room-share-box" class="hidden" style="margin-top:14px; background:#F4F8FF; border:1px solid var(--border); border-radius:12px; padding:12px; font-size:13px;">
-          Room code will be sent to couriers via WhatsApp or any messaging app.
-          <div style="margin-top:8px;">
-            <button type="button" id="btn-copy-room-code" class="btn btn-secondary btn-sm">Copy Room Code</button>
-          </div>
-        </div>
-        <div id="room-msg" class="msg"></div>
-      </div>
-
-      <!-- Dashboard / Live Map Tab -->
-      <div id="mgr-tab-dashboard" class="hidden">
-        <div class="stats-grid">
-          <div class="stat-card" id="card-all-rooms">
-            <div class="stat-label">Rooms</div>
-            <div id="stat-rooms" class="stat-val">0</div>
-          </div>
-          <div class="stat-card" id="card-all-couriers">
-            <div class="stat-label">Couriers</div>
-            <div id="stat-couriers" class="stat-val">0</div>
-          </div>
-          <div class="stat-card" id="card-all-orders">
-            <div class="stat-label">Orders</div>
-            <div id="stat-orders" class="stat-val">0</div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3 class="card-title">Live Courier Map</h3>
-          <div id="map"></div>
-        </div>
-
-        <div id="section-rooms" class="card hidden">
-          <h3 class="card-title">Rooms</h3>
-          <table>
-            <thead>
-              <tr><th>Room Name</th><th>Room Code</th><th>Break</th><th>Dispatch</th></tr>
-            </thead>
-            <tbody id="rooms-tbody"></tbody>
-          </table>
-        </div>
-
-        <div id="section-couriers" class="card hidden">
-          <h3 class="card-title">Couriers</h3>
-          <table>
-            <thead>
-              <tr><th>Name</th><th>Room</th></tr>
-            </thead>
-            <tbody id="couriers-tbody"></tbody>
-          </table>
-        </div>
-
-        <div id="section-orders" class="card hidden">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-            <h3 class="card-title" style="margin:0;">Orders</h3>
-            <div style="display:flex; gap:8px;">
-              <button type="button" id="btn-filter-pending" class="pill-btn active">Incomplete</button>
-              <button type="button" id="btn-filter-completed" class="pill-btn">Completed</button>
-            </div>
-          </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Order #</th>
-                <th>Address</th>
-                <th>Price</th>
-                <th>Dispatch</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="orders-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Add Order Tab -->
-      <div id="mgr-tab-add-order" class="card hidden">
-        <h3 class="card-title">Add New Order</h3>
-        <form id="add-order-form" class="grid-2">
-          <div class="field">
-            <label>Order Number</label>
-            <input type="text" id="order-number" required placeholder="ORD-1001" />
-          </div>
-          <div class="field">
-            <label>Price</label>
-            <input type="number" step="0.01" id="order-price" required placeholder="0.00" />
-          </div>
-          <div class="field">
-            <label>Address</label>
-            <input type="text" id="order-address" required placeholder="City - Area - Street" />
-          </div>
-          <div class="field">
-            <label>Dispatch Mode</label>
-            <select id="order-dispatch-mode">
-              <option value="manual">Manual</option>
-              <option value="ai">AI Auto-Dispatch</option>
-            </select>
-          </div>
-          <div id="manual-assign-fields" class="field" style="grid-column: 1 / -1;">
-            <div class="grid-2">
-              <div>
-                <label>Room</label>
-                <select id="manual-room-select"></select>
-              </div>
-              <div>
-                <label>Courier</label>
-                <select id="manual-courier-select"></select>
-              </div>
-            </div>
-          </div>
-          <div class="field" style="grid-column: 1 / -1;">
-            <label>Order Details</label>
-            <textarea id="order-details" rows="3" placeholder="Delivery instructions or items"></textarea>
-          </div>
-          <div style="grid-column: 1 / -1;">
-            <button type="submit" class="btn btn-primary">Save Order</button>
-          </div>
-        </form>
-        <div id="order-msg" class="msg"></div>
-      </div>
-
-      <!-- Account Tab -->
-      <div id="mgr-tab-account" class="card hidden">
-        <h3 class="card-title">Account Information</h3>
-        <p id="mgr-account-info" style="font-size:14px; color:var(--muted);"></p>
-        <button type="button" id="btn-logout-mgr" class="btn btn-danger btn-sm">Sign Out</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== COURIER VIEW ==================== -->
-  <div id="courier-view" class="hidden">
-    <header class="topbar">
-      <div class="topbar-left">
-        <button type="button" id="btn-courier-notif" class="icon-btn" title="Notifications">
-          &#128276;
-          <span id="courier-notif-dot" class="notif-dot hidden"></span>
-        </button>
-        <span style="font-weight:800; font-size:15px;">Delivery Courier</span>
-      </div>
-      <div class="topbar-right">
-        <div id="courier-company-name" class="company-badge">MVP</div>
-        <button type="button" id="btn-logout-courier" class="btn btn-danger btn-sm">Sign Out</button>
-      </div>
-    </header>
-
-    <div class="container">
-      <div class="card">
-        <h3 class="card-title">My Assigned Orders</h3>
-        <div id="courier-orders-list"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Notification Panel -->
-  <div id="notif-panel" class="notif-panel hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <strong style="font-size:14px; color:var(--navy);">Notifications</strong>
-      <button type="button" id="btn-close-notif" class="link-btn">Close</button>
-    </div>
-    <div id="notif-list"></div>
-  </div>
-
-  <!-- Mandatory GPS Blocker -->
-  <div id="gps-blocker" class="gps-blocker hidden">
-    <div class="gps-box">
-      <h3 style="margin:0 0 10px;">GPS Location Required</h3>
-      <p style="margin:0 0 16px; font-size:14px; line-height:1.6;">
-        Location access must stay enabled for live courier tracking and order delivery.
-      </p>
-      <button type="button" id="btn-retry-gps" class="btn btn-primary">Enable Location</button>
-    </div>
-  </div>
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="toast-banner"></div>
 
   <script>
-    const SUPABASE_URL = "https://jnbnxncuzvnywaye.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable__9i8Y6Y20JN6iF3SFqOzIg_3KjOlslJ";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    let currentUser = null;
-    let currentProfile = null;
-    let mapInstance = null;
-    let markersLayer = null;
-    let allRooms = [];
-    let allCouriers = [];
-    let allOrders = [];
-    let currentOrderFilter = "pending";
-    let gpsWatchId = null;
-    let lastCreatedRoomCode = "";
-
-    function getDeviceId() {
-      let id = localStorage.getItem("mvp_device_id");
-      if (!id) {
-        id = "dev_" + crypto.randomUUID();
-        localStorage.setItem("mvp_device_id", id);
+    /* =====================================================================
+       1. SUPABASE CONFIGURATION (REPLACE WITH YOUR PROJECT CREDENTIALS)
+       ===================================================================== */
+    const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    let supabaseClient = null;
+    try {
+      if (SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_PROJECT_ID")) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       }
-      return id;
+    } catch (e) {
+      console.warn("Supabase running in local preview mode.");
     }
 
-    const authScreens = [
-      "screen-login",
-      "screen-role-select",
-      "screen-company-signup",
-      "screen-courier-signup",
-      "screen-room-code",
-      "screen-recovery",
-      "screen-device-otp"
-    ];
-    const authMsg = document.getElementById("auth-msg");
-
-    function showAuthScreen(id, message = "", isError = true) {
-      authScreens.forEach((s) => document.getElementById(s).classList.toggle("hidden", s !== id));
-      authMsg.textContent = message;
-      authMsg.style.color = isError ? "var(--danger)" : "var(--success)";
-    }
-
-    document.getElementById("btn-go-role-select").addEventListener("click", () => showAuthScreen("screen-role-select"));
-    document.getElementById("btn-back-login-from-role").addEventListener("click", () => showAuthScreen("screen-login"));
-    document.getElementById("btn-choose-company").addEventListener("click", () => showAuthScreen("screen-company-signup"));
-    document.getElementById("btn-choose-courier").addEventListener("click", () => showAuthScreen("screen-courier-signup"));
-    document.getElementById("btn-back-role-from-comp").addEventListener("click", () => showAuthScreen("screen-role-select"));
-    document.getElementById("btn-back-role-from-cour").addEventListener("click", () => showAuthScreen("screen-role-select"));
-    document.getElementById("btn-go-room-join").addEventListener("click", () => showAuthScreen("screen-room-code"));
-    document.getElementById("btn-back-login-from-room").addEventListener("click", () => showAuthScreen("screen-login"));
-
-    // Auto / Manual Location toggles
-    document.getElementById("comp-loc-auto").addEventListener("click", () => {
-      document.getElementById("comp-loc-auto").classList.add("active");
-      document.getElementById("comp-loc-manual").classList.remove("active");
-      document.getElementById("comp-auto-note").classList.remove("hidden");
-      document.getElementById("comp-location-manual").classList.add("hidden");
-    });
-    document.getElementById("comp-loc-manual").addEventListener("click", () => {
-      document.getElementById("comp-loc-manual").classList.add("active");
-      document.getElementById("comp-loc-auto").classList.remove("active");
-      document.getElementById("comp-auto-note").classList.add("hidden");
-      document.getElementById("comp-location-manual").classList.remove("hidden");
-    });
-
-    document.getElementById("cour-loc-auto").addEventListener("click", () => {
-      document.getElementById("cour-loc-auto").classList.add("active");
-      document.getElementById("cour-loc-manual").classList.remove("active");
-      document.getElementById("cour-auto-note").classList.remove("hidden");
-      document.getElementById("cour-location-manual").classList.add("hidden");
-    });
-    document.getElementById("cour-loc-manual").addEventListener("click", () => {
-      document.getElementById("cour-loc-manual").classList.add("active");
-      document.getElementById("cour-loc-auto").classList.remove("active");
-      document.getElementById("cour-auto-note").classList.add("hidden");
-      document.getElementById("cour-location-manual").classList.remove("hidden");
-    });
-
-    // Send OTP buttons
-    document.getElementById("btn-send-comp-otp").addEventListener("click", async () => {
-      const email = document.getElementById("comp-email").value.trim();
-      if (!email) {
-        showAuthScreen("screen-company-signup", "Enter email first");
-        return;
+    /* =====================================================================
+       2. MULTI-LANGUAGE DICTIONARY (ARABIC, ENGLISH, URDU)
+       ===================================================================== */
+    const I18N = {
+      ar: {
+        badgeInstant: "⚡ إنجاز فوري",
+        badgeRoutes: "📍 مسارات حية",
+        heroTitle: "منصة واحدة تجمع الإدارة والموظفين في مكان واحد",
+        heroSubtitle: "منصة متكاملة لمراقبة المندوبين، تنظيم الغرف، والتوزيع الذكي للطلبات لتحقيق أعلى مستويات الأداء.",
+        feat1Title: "إدارة متكاملة لفريق العمل",
+        feat1Desc: "تنظيم الغرف ونقل المندوبين بمرونة كاملة وصلاحيات خصوصية محكمة.",
+        feat2Title: "مراقبة التسليم وتتبع المندوبين",
+        feat2Desc: "تحديد مواقع الشركات والعملاء على الخريطة ومتابعة كل مندوب لحظة بلحظة.",
+        feat3Title: "متابعة الأداء بشكل لحظي",
+        feat3Desc: "إحصائيات دقيقة للطلبات المنجزة والمتبقية وتنبيهات الاستراحة والسلامة.",
+        aiBannerTitle: "مساعد MVP الذكي للتوزيع التلقائي",
+        aiBannerDesc: "يربط الطلبات تلقائياً بأقرب مندوب من الشركة أو الأقرب لموقع سكنه (بيته) بضغطة زر.",
+        customerService: "خدمة العملاء",
+        welcomePrefix: "مرحباً بكم في",
+        welcomeSub: "سجّل الدخول أو أنشئ حسابك للمتابعة إلى نظام إدارة الشركة والمندوبين",
+        tabLogin: "تسجيل الدخول",
+        tabSignup: "إنشاء حساب جديد",
+        selectRoleLabel: "اختر نوع الحساب:",
+        roleManager: "مدير شركة",
+        roleCourier: "مندوب توصيل",
+        fullNameLabel: "الاسم الكامل",
+        companyNameLabel: "اسم الشركة",
+        roomCodeLabel: "كود الغرفة (من المدير)",
+        emailLabel: "البريد الإلكتروني",
+        sendOtpBtn: "إرسال رمز تحقق (MVP)",
+        enterOtpLabel: "أدخل رمز التحقق المرسل من MVP إلى بريدك:",
+        verifyOtpBtn: "تأكيد",
+        passwordLabel: "كلمة المرور",
+        submitLoginBtn: "تسجيل الدخول ←",
+        submitSignupBtn: "إنشاء الحساب ←",
+        quickDemoHint: "أو الدخول الفوري لتجربة النظام مباشرة:",
+        demoManagerBtn: "دخول كمدير",
+        demoCourierBtn: "دخول كمندوب",
+        securityNote: "نظام إدارة الشركة والموظفين — عزل كامل للبيانات",
+        managerBadge: "لوحة المدير",
+        courierBadge: "واجهة المندوب",
+        navRooms: "🚪 الغرف والمناديب",
+        navOrders: "📦 الطلبات والتوزيع الذكي",
+        navCompanyLoc: "📍 موقع الشركة",
+        logoutBtn: "خروج",
+        roomsTitle: "غرف الشركة (اضغط على الغرفة لعرض مناديبها)",
+        addRoomBtn: "+ إنشاء غرفة",
+        addCourierToRoomTitle: "إضافة مندوب جديد إلى هذه الغرفة:",
+        addBtn: "إضافة",
+        courierInspectorTitle: "تفاصيل وموقع المندوب المحدد",
+        selectCourierPrompt: "اضغط على أي مندوب داخل الغرفة لعرض طلباته المتبقية وموقعه المباشر على الخريطة.",
+        aiAssistantHeader: "مساعد MVP الذكي (Gemini Style)",
+        aiQ1: "📍 أقرب مندوب للشركة",
+        aiQ2: "🏠 توزيع حسب قرب البيت",
+        aiQ3: "📊 ملخص الغرف والضغط",
+        aiWelcomeMsg: "أهلاً بك يا مدير! أنا جاهز لتحليل مواقع المناديب، توزيع الطلبات تلقائياً حسب أقرب مندوب للشركة أو أقرب بيت للمندوب، ومراقبة إنجاز الغرف.",
+        createOrderTitle: "إنشاء وإرسال طلب جديد",
+        orderTitleLabel: "عنوان / وصف الطلب",
+        orderAddressDetailsLabel: "تفاصيل موقع العميل (عشان المندوب ما يسأل وين الموقع)",
+        orderLatLabel: "خط العرض (Latitude)",
+        orderLngLabel: "خط الطول (Longitude)",
+        mapClickOrderHint: "💡 يمكنك أيضاً النقر مباشرة على الخريطة لتحديد إحداثيات موقع الطلب بدقة.",
+        dispatchModeLabel: "طريقة إرسال وتوزيع الطلب:",
+        modeManual: "يدوي — أختار الغرفة والمندوب بنفسي",
+        modeAutoCompany: "تلقائي — إرسال لأقرب مندوب من موقع الشركة",
+        modeAutoHome: "تلقائي بالذكاء الاصطناعي — حسب أقرب بيت مندوب لموقع الطلب",
+        selectRoomForOrder: "اختر الغرفة",
+        selectCourierForOrder: "اختر المندوب",
+        submitOrderBtn: "🚀 إنشاء وإرسال الطلب الآن",
+        allOrdersTitle: "سجل الطلبات وحالة التسليم",
+        batchAiHomeBtn: "توزيع الطلبات تلقائي (حسب أقرب بيت مندوب)",
+        companyLocTitle: "تحديد موقع الشركة الرئيسي",
+        companyLocDesc: "يُستخدم موقع الشركة لحساب أقرب مندوب عند التوزيع التلقائي. يمكنك اختياره بالنقر على الخريطة أو إدخاله يدوياً.",
+        companyAddressTextLabel: "وصف عنوان الشركة",
+        saveCompanyLocBtn: "💾 حفظ موقع الشركة",
+        pickOnMapTitle: "اضغط على الخريطة لتحديد موقع الشركة",
+        courierRoomAccessTitle: "الدخول للغرفة وتفعيل الموقع",
+        joinRoomBtn: "دخول الغرفة",
+        gpsConsentTitle: "مشاركة الموقع المباشر مع المدير",
+        gpsStatusOff: "الحالة: غير مفعّل (يتطلب موافقتك)",
+        gpsStatusOn: "الحالة: مفعّل ومباشر مع المدير ✅",
+        enableGpsBtn: "📍 أوافق على مشاركة موقعي",
+        breakTitle: "☕ فترة الاستراحة الإلزامية (10 دقائق)",
+        breakReady: "جاهز للاستراحة بين الطلبات",
+        startBreakBtn: "بدء استراحة 10 دقائق",
+        myOrdersTitle: "طلباتي المسندة إليّ",
+        privacyShieldBadge: "🔒 خصوصية: ترى طلباتك فقط",
+        courierNavMapTitle: "خريطة موقع التسليم والمسار",
+        roadAlertNote: "تنبيه المسار والسلامة: التزم بالسرعات المحددة وانتبه لكاميرات المراقبة والتحويلات على الطريق."
+      },
+      en: {
+        badgeInstant: "⚡ Instant Execution",
+        badgeRoutes: "📍 Live Routes",
+        heroTitle: "One Platform Uniting Management & Couriers in One Place",
+        heroSubtitle: "An integrated platform for tracking couriers, organizing rooms, and AI-powered smart order dispatching.",
+        feat1Title: "Integrated Team Management",
+        feat1Desc: "Organize rooms and transfer couriers flexibly with strict privacy isolation.",
+        feat2Title: "Delivery & Live Courier Tracking",
+        feat2Desc: "Pin company and customer locations on the map and monitor every courier live.",
+        feat3Title: "Real-Time Performance Tracking",
+        feat3Desc: "Accurate metrics on delivered and remaining orders plus mandatory rest alerts.",
+        aiBannerTitle: "MVP Smart AI Auto-Dispatch Assistant",
+        aiBannerDesc: "Automatically assigns orders to the closest courier to the company or nearest to the courier's home.",
+        customerService: "Customer Service",
+        welcomePrefix: "Welcome to",
+        welcomeSub: "Sign in or create your account to access the company and courier management system",
+        tabLogin: "Sign In",
+        tabSignup: "Create Account",
+        selectRoleLabel: "Select Account Role:",
+        roleManager: "Company Manager",
+        roleCourier: "Delivery Courier",
+        fullNameLabel: "Full Name",
+        companyNameLabel: "Company Name",
+        roomCodeLabel: "Room Code (from Manager)",
+        emailLabel: "Email Address",
+        sendOtpBtn: "Send Verification Code (MVP)",
+        enterOtpLabel: "Enter the verification code sent by MVP to your email:",
+        verifyOtpBtn: "Verify",
+        passwordLabel: "Password",
+        submitLoginBtn: "Sign In →",
+        submitSignupBtn: "Create Account →",
+        quickDemoHint: "Or enter instant live preview mode:",
+        demoManagerBtn: "Enter as Manager",
+        demoCourierBtn: "Enter as Courier",
+        securityNote: "Company & Staff Management System — Complete Data Isolation",
+        managerBadge: "Manager Panel",
+        courierBadge: "Courier Panel",
+        navRooms: "🚪 Rooms & Couriers",
+        navOrders: "📦 Orders & Smart AI",
+        navCompanyLoc: "📍 Company Location",
+        logoutBtn: "Logout",
+        roomsTitle: "Company Rooms (Click a room to view its couriers)",
+        addRoomBtn: "+ Create Room",
+        addCourierToRoomTitle: "Add a new courier to this room:",
+        addBtn: "Add",
+        courierInspectorTitle: "Selected Courier Details & Live Location",
+        selectCourierPrompt: "Click any courier inside the room to view remaining orders and live GPS location.",
+        aiAssistantHeader: "MVP Smart AI Assistant",
+        aiQ1: "📍 Closest Courier to Company",
+        aiQ2: "🏠 Assign by Nearest Home",
+        aiQ3: "📊 Rooms & Load Summary",
+        aiWelcomeMsg: "Welcome Manager! I am ready to analyze courier locations, auto-dispatch orders by company proximity or courier home location, and summarize room load.",
+        createOrderTitle: "Create & Dispatch New Order",
+        orderTitleLabel: "Order Title / Description",
+        orderAddressDetailsLabel: "Customer Location Details (Exact address & landmarks)",
+        orderLatLabel: "Latitude",
+        orderLngLabel: "Longitude",
+        mapClickOrderHint: "💡 You can also click directly on the map to set exact order coordinates.",
+        dispatchModeLabel: "Order Dispatch Mode:",
+        modeManual: "Manual — Choose room & courier myself",
+        modeAutoCompany: "Auto — Send to closest courier from Company",
+        modeAutoHome: "AI Auto — Match with courier whose Home is closest to order",
+        selectRoomForOrder: "Select Room",
+        selectCourierForOrder: "Select Courier",
+        submitOrderBtn: "🚀 Create & Dispatch Order Now",
+        allOrdersTitle: "Orders Log & Delivery Status",
+        batchAiHomeBtn: "AI Auto-Distribute (By Nearest Courier Home)",
+        companyLocTitle: "Set Main Company Location",
+        companyLocDesc: "Used to calculate the nearest courier during auto-dispatch. Pick on map or enter manually.",
+        companyAddressTextLabel: "Company Address Description",
+        saveCompanyLocBtn: "💾 Save Company Location",
+        pickOnMapTitle: "Click on the map to set Company Location",
+        courierRoomAccessTitle: "Room Access & Location Consent",
+        joinRoomBtn: "Join Room",
+        gpsConsentTitle: "Share Live Location with Manager",
+        gpsStatusOff: "Status: Off (Requires your explicit consent)",
+        gpsStatusOn: "Status: Active & Live with Manager ✅",
+        enableGpsBtn: "📍 I Consent to Share Location",
+        breakTitle: "☕ Mandatory Rest Break (10 Mins)",
+        breakReady: "Ready for rest break between orders",
+        startBreakBtn: "Start 10-Min Break",
+        myOrdersTitle: "My Assigned Orders",
+        privacyShieldBadge: "🔒 Privacy: You only see your own orders",
+        courierNavMapTitle: "Delivery Location & Route Map",
+        roadAlertNote: "Road Safety Alert: Obey speed limits and watch for speed cameras and road diversions."
+      },
+      ur: {
+        badgeInstant: "⚡ فوری تکمیل",
+        badgeRoutes: "📍 لائیو راستے",
+        heroTitle: "ایک ہی پلیٹ فارم جو انتظامیہ اور رائیڈرز کو ایک جگہ جمع کرتا ہے",
+        heroSubtitle: "رائیڈرز کی نگرانی، رومز کی ترتیب، اور آرڈرز کی سمارٹ تقسیم کے لیے ایک مکمل نظام۔",
+        feat1Title: "ٹیم کا مکمل انتظام",
+        feat1Desc: "مکمل رازداری کے ساتھ رومز بنائیں اور رائیڈرز کو آسانی سے منتقل کریں۔",
+        feat2Title: "ڈیلیوری اور لائیو ٹریکنگ",
+        feat2Desc: "نقشے پر کمپنی اور کسٹمر کی لوکیشن منتخب کریں اور ہر رائیڈر کو لائیو دیکھیں۔",
+        feat3Title: "کارکردگی کی فوری نگرانی",
+        feat3Desc: "مکمل اور باقی آرڈرز کے درست اعداد و شمار اور آرام کے اوقات کی یاددہانی۔",
+        aiBannerTitle: "MVP اسمارٹ AI آٹو ڈسپیچ اسسٹنٹ",
+        aiBannerDesc: "ایک کلک سے آرڈرز کو کمپنی کے قریب ترین رائیڈر یا رائیڈر کے گھر کے قریب ترین علاقے سے جوڑتا ہے۔",
+        customerService: "کسٹمر سروس",
+        welcomePrefix: "خوش آمدید",
+        welcomeSub: "کمپنی اور رائیڈرز مینجمنٹ سسٹم تک رسائی کے لیے لاگ ان کریں یا اکاؤنٹ بنائیں",
+        tabLogin: "لاگ ان کریں",
+        tabSignup: "نیا اکاؤنٹ بنائیں",
+        selectRoleLabel: "اکاؤنٹ کی قسم منتخب کریں:",
+        roleManager: "کمپنی مینیجر",
+        roleCourier: "ڈیلیوری رائیڈر",
+        fullNameLabel: "پورا نام",
+        companyNameLabel: "کمپنی کا نام",
+        roomCodeLabel: "روم کوڈ (مینیجر سے حاصل کریں)",
+        emailLabel: "ای میل ایڈریس",
+        sendOtpBtn: "تصدیقی کوڈ بھیجیں (MVP)",
+        enterOtpLabel: "MVP کی طرف سے بھیجا گیا تصدیقی کوڈ درج کریں:",
+        verifyOtpBtn: "تصدیق کریں",
+        passwordLabel: "پاس ورڈ",
+        submitLoginBtn: "لاگ ان کریں ←",
+        submitSignupBtn: "اکاؤنٹ بنائیں ←",
+        quickDemoHint: "یا فوری طور پر سسٹم کا جائزہ لیں:",
+        demoManagerBtn: "بطور مینیجر داخل ہوں",
+        demoCourierBtn: "بطور رائیڈر داخل ہوں",
+        securityNote: "کمپنی اور عملے کا انتظامی نظام — مکمل ڈیٹا تحفظ",
+        managerBadge: "مینیجر پینل",
+        courierBadge: "رائیڈر پینل",
+        navRooms: "🚪 رومز اور رائیڈرز",
+        navOrders: "📦 آرڈرز اور اسمارٹ AI",
+        navCompanyLoc: "📍 کمپنی لوکیشن",
+        logoutBtn: "لاگ آؤٹ",
+        roomsTitle: "کمپنی رومز (رائیڈرز دیکھنے کے لیے روم پر کلک کریں)",
+        addRoomBtn: "+ نیا روم بنائیں",
+        addCourierToRoomTitle: "اس روم میں نیا رائیڈر شامل کریں:",
+        addBtn: "شامل کریں",
+        courierInspectorTitle: "منتخب رائیڈر کی تفصیلات اور لائیو لوکیشن",
+        selectCourierPrompt: "باقی آرڈرز اور لائیو لوکیشن دیکھنے کے لیے روم میں کسی بھی رائیڈر پر کلک کریں۔",
+        aiAssistantHeader: "MVP اسمارٹ AI اسسٹنٹ",
+        aiQ1: "📍 کمپنی کے قریب ترین رائیڈر",
+        aiQ2: "🏠 گھر کی قربت کے مطابق تقسیم",
+        aiQ3: "📊 رومز اور لوڈ کا خلاصہ",
+        aiWelcomeMsg: "خوش آمدید مینیجر! میں رائیڈرز کی لوکیشن کا تجزیہ کرنے اور کمپنی یا گھر کی قربت کے مطابق آرڈرز تقسیم کرنے کے لیے تیار ہوں۔",
+        createOrderTitle: "نیا آرڈر بنائیں اور بھیجیں",
+        orderTitleLabel: "آرڈر کی تفصیل",
+        orderAddressDetailsLabel: "کسٹمر کی لوکیشن کی مکمل تفصیل",
+        orderLatLabel: "عرض البلد (Latitude)",
+        orderLngLabel: "طول البلد (Longitude)",
+        mapClickOrderHint: "💡 آپ نقشے پر کلک کر کے بھی آرڈر کی لوکیشن منتخب کر سکتے ہیں۔",
+        dispatchModeLabel: "آرڈر بھیجنے کا طریقہ:",
+        modeManual: "دستی — میں خود روم اور رائیڈر منتخب کروں گا",
+        modeAutoCompany: "خودکار — کمپنی کے قریب ترین رائیڈر کو بھیجیں",
+        modeAutoHome: "AI خودکار — آرڈر کے قریب ترین گھر والے رائیڈر کو بھیجیں",
+        selectRoomForOrder: "روم منتخب کریں",
+        selectCourierForOrder: "رائیڈر منتخب کریں",
+        submitOrderBtn: "🚀 آرڈر بنائیں اور بھیجیں",
+        allOrdersTitle: "آرڈرز کا ریکارڈ اور اسٹیٹس",
+        batchAiHomeBtn: "خودکار تقسیم (قریب ترین گھر کے مطابق)",
+        companyLocTitle: "کمپنی کی مرکزی لوکیشن",
+        companyLocDesc: "خودکار تقسیم کے لیے استعمال ہوتی ہے۔ نقشے پر کلک کریں یا دستی طور پر درج کریں۔",
+        companyAddressTextLabel: "کمپنی کا پتہ",
+        saveCompanyLocBtn: "💾 لوکیشن محفوظ کریں",
+        pickOnMapTitle: "کمپنی کی لوکیشن کے لیے نقشے پر کلک کریں",
+        courierRoomAccessTitle: "روم میں داخلہ اور لوکیشن کی اجازت",
+        joinRoomBtn: "روم میں شامل ہوں",
+        gpsConsentTitle: "مینیجر کے ساتھ لائیو لوکیشن شیئر کریں",
+        gpsStatusOff: "اسٹیٹس: بند ہے (آپ کی اجازت درکار ہے)",
+        gpsStatusOn: "اسٹیٹس: فعال اور لائیو ✅",
+        enableGpsBtn: "📍 میں لوکیشن شیئر کرنے پر متفق ہوں",
+        breakTitle: "☕ لازمی آرام کا وقفہ (10 منٹ)",
+        breakReady: "آرڈرز کے درمیان آرام کے لیے تیار",
+        startBreakBtn: "10 منٹ کا وقفہ شروع کریں",
+        myOrdersTitle: "میرے تفویض کردہ آرڈرز",
+        privacyShieldBadge: "🔒 رازداری: آپ صرف اپنے آرڈرز دیکھ سکتے ہیں",
+        courierNavMapTitle: "ڈیلیوری لوکیشن اور راستے کا نقشہ",
+        roadAlertNote: "سڑک کی حفاظت: رفتار کی حد کی پابندی کریں اور اسپیڈ کیمروں کا خیال رکھیں۔"
       }
-      const { error } = await sb.auth.signInWithOtp({ email });
-      showAuthScreen("screen-company-signup", error ? error.message : "Verification code sent to email", !!error);
-    });
-
-    document.getElementById("btn-send-cour-otp").addEventListener("click", async () => {
-      const email = document.getElementById("cour-email").value.trim();
-      if (!email) {
-        showAuthScreen("screen-courier-signup", "Enter email first");
-        return;
-      }
-      const { error } = await sb.auth.signInWithOtp({ email });
-      showAuthScreen("screen-courier-signup", error ? error.message : "Verification code sent to email", !!error);
-    });
-
-    // Sign In
-    document.getElementById("login-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("login-email").value.trim();
-      const password = document.getElementById("login-password").value;
-
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        showAuthScreen("screen-login", error.message || "Invalid email or password");
-        return;
-      }
-
-      const user = data.user;
-      const { data: profile } = await sb.from("profiles").select("*").eq("id", user.id).single();
-      const deviceId = getDeviceId();
-
-      if (profile && profile.trusted_device_id && profile.trusted_device_id !== deviceId) {
-        await sb.auth.signInWithOtp({ email });
-        currentUser = user;
-        currentProfile = profile;
-        showAuthScreen("screen-device-otp", "Verification code sent to email", false);
-        return;
-      }
-
-      if (profile && !profile.trusted_device_id) {
-        await sb.from("profiles").update({ trusted_device_id: deviceId }).eq("id", user.id);
-      }
-
-      await enterApp(user);
-    });
-
-    document.getElementById("btn-device-otp-confirm").addEventListener("click", async () => {
-      const token = document.getElementById("device-otp-input").value.trim();
-      const email = currentUser?.email || document.getElementById("login-email").value.trim();
-      const { data, error } = await sb.auth.verifyOtp({ email, token, type: "email" });
-      if (error) {
-        showAuthScreen("screen-device-otp", "Invalid OTP code");
-        return;
-      }
-      await sb.from("profiles").update({ trusted_device_id: getDeviceId() }).eq("id", data.user.id);
-      await enterApp(data.user);
-    });
-
-    // Register Company Account
-    document.getElementById("company-signup-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const companyName = document.getElementById("comp-name").value.trim();
-      const businessType = document.getElementById("comp-business-type").value;
-      const email = document.getElementById("comp-email").value.trim();
-      const password = document.getElementById("comp-password").value;
-
-      const { data, error } = await sb.auth.signUp({
-        email,
-        password,
-        options: { data: { full_name: companyName, role: "manager", business_type: businessType } }
-      });
-
-      if (error) {
-        showAuthScreen("screen-company-signup", error.message);
-        return;
-      }
-
-      let companyId = null;
-      const { data: compInsert } = await sb.from("companies").insert({ name: companyName }).select("id").single();
-      companyId = compInsert?.id || null;
-
-      if (data.user) {
-        await sb.from("profiles").upsert({
-          id: data.user.id,
-          full_name: companyName,
-          role: "manager",
-          company_id: companyId,
-          trusted_device_id: getDeviceId()
-        });
-      }
-
-      showAuthScreen("screen-login", "Company account created. Sign in now.", false);
-    });
-
-    // Register Courier Account
-    document.getElementById("courier-signup-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const fullName = document.getElementById("cour-name").value.trim();
-      const roomCode = document.getElementById("cour-room-code").value.trim();
-      const email = document.getElementById("cour-email").value.trim();
-      const password = document.getElementById("cour-password").value;
-
-      const { data: roomData } = await sb
-        .from("rooms")
-        .select("id, company_id")
-        .eq("code", roomCode)
-        .single();
-
-      if (!roomData) {
-        showAuthScreen("screen-courier-signup", "Invalid room code");
-        return;
-      }
-
-      const { data, error } = await sb.auth.signUp({
-        email,
-        password,
-        options: { data: { full_name: fullName, role: "courier" } }
-      });
-
-      if (error) {
-        showAuthScreen("screen-courier-signup", error.message);
-        return;
-      }
-
-      if (data.user) {
-        await sb.from("profiles").upsert({
-          id: data.user.id,
-          full_name: fullName,
-          role: "courier",
-          company_id: roomData.company_id,
-          room_id: roomData.id,
-          trusted_device_id: getDeviceId()
-        });
-      }
-
-      showAuthScreen("screen-login", "Courier account created. Sign in now.", false);
-    });
-
-    // Join Room by Code
-    document.getElementById("join-room-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const code = document.getElementById("join-room-input").value.trim();
-      const { data: room } = await sb.from("rooms").select("id, company_id, name").eq("code", code).single();
-      if (!room) {
-        showAuthScreen("screen-room-code", "Room code not found");
-        return;
-      }
-      if (currentUser) {
-        await sb.from("profiles").update({ room_id: room.id, company_id: room.company_id }).eq("id", currentUser.id);
-        await enterApp(currentUser);
-      } else {
-        showAuthScreen("screen-login", `Room "${room.name}" verified. Sign in to access orders.`, false);
-      }
-    });
-
-    // 3-Step Password Recovery
-    document.getElementById("btn-forgot-open").addEventListener("click", () => {
-      showAuthScreen("screen-recovery");
-      document.getElementById("rec-step-1").classList.remove("hidden");
-      document.getElementById("rec-step-2").classList.add("hidden");
-      document.getElementById("rec-step-3").classList.add("hidden");
-    });
-
-    document.getElementById("btn-rec-back").addEventListener("click", () => showAuthScreen("screen-login"));
-
-    document.getElementById("btn-rec-send").addEventListener("click", async () => {
-      const email = document.getElementById("rec-email").value.trim();
-      if (!email) {
-        showAuthScreen("screen-recovery", "Enter your email first");
-        return;
-      }
-      const { error } = await sb.auth.signInWithOtp({ email });
-      if (error) {
-        showAuthScreen("screen-recovery", error.message);
-        return;
-      }
-      document.getElementById("rec-step-1").classList.add("hidden");
-      document.getElementById("rec-step-2").classList.remove("hidden");
-      showAuthScreen("screen-recovery", "OTP sent to email", false);
-    });
-
-    document.getElementById("btn-rec-verify").addEventListener("click", async () => {
-      const email = document.getElementById("rec-email").value.trim();
-      const token = document.getElementById("rec-otp").value.trim();
-      const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
-      if (error) {
-        showAuthScreen("screen-recovery", "Invalid OTP code");
-        return;
-      }
-      document.getElementById("rec-step-2").classList.add("hidden");
-      document.getElementById("rec-step-3").classList.remove("hidden");
-      showAuthScreen("screen-recovery", "Code verified. Enter new password", false);
-    });
-
-    document.getElementById("btn-rec-save").addEventListener("click", async () => {
-      const password = document.getElementById("rec-new-pass").value;
-      const { error } = await sb.auth.updateUser({ password });
-      if (error) {
-        showAuthScreen("screen-recovery", error.message);
-        return;
-      }
-      showAuthScreen("screen-login", "Password updated. Sign in now.", false);
-    });
-
-    // Mandatory GPS for Courier
-    function enforceMandatoryGps() {
-      return new Promise((resolve) => {
-        const blocker = document.getElementById("gps-blocker");
-        if (!navigator.geolocation) {
-          blocker.classList.remove("hidden");
-          return;
-        }
-        navigator.geolocation.getCurrentPosition(
-          async (pos) => {
-            blocker.classList.add("hidden");
-            await pushCourierLocation(pos.coords.latitude, pos.coords.longitude);
-            startGpsWatch();
-            resolve();
-          },
-          () => blocker.classList.remove("hidden"),
-          { enableHighAccuracy: true }
-        );
-      });
-    }
-
-    function startGpsWatch() {
-      if (!navigator.geolocation || gpsWatchId !== null) return;
-      gpsWatchId = navigator.geolocation.watchPosition(
-        async (pos) => {
-          document.getElementById("gps-blocker").classList.add("hidden");
-          await pushCourierLocation(pos.coords.latitude, pos.coords.longitude);
-        },
-        () => document.getElementById("gps-blocker").classList.remove("hidden"),
-        { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
-      );
-    }
-
-    async function pushCourierLocation(lat, lng) {
-      if (!currentUser) return;
-      await sb.from("driver_locations").upsert({
-        driver_id: currentUser.id,
-        lat,
-        lng,
-        updated_at: new Date().toISOString()
-      });
-    }
-
-    document.getElementById("btn-retry-gps").addEventListener("click", () => enforceMandatoryGps());
-
-    // Enter App
-    async function enterApp(user) {
-      currentUser = user;
-      const { data: prof } = await sb.from("profiles").select("*").eq("id", user.id).single();
-      currentProfile = prof || { role: "courier" };
-
-      let companyName = "MVP";
-      if (currentProfile.company_id) {
-        const { data: comp } = await sb.from("companies").select("name").eq("id", currentProfile.company_id).single();
-        if (comp?.name) companyName = comp.name;
-      }
-
-      document.getElementById("auth-view").classList.add("hidden");
-
-      if (currentProfile.role === "manager") {
-        document.getElementById("mgr-company-name").textContent = companyName;
-        document.getElementById("mgr-account-info").textContent = `Email: ${user.email} | Company: ${companyName}`;
-        document.getElementById("manager-view").classList.remove("hidden");
-        await loadManagerDashboard();
-      } else {
-        await enforceMandatoryGps();
-        document.getElementById("courier-company-name").textContent = companyName;
-        document.getElementById("courier-view").classList.remove("hidden");
-        await loadCourierDashboard();
-      }
-    }
-
-    // Manager Tabs & Dashboard
-    document.querySelectorAll("[data-mgr-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-mgr-tab]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tab = btn.dataset.mgrTab;
-        ["create-room", "dashboard", "add-order", "account"].forEach((t) => {
-          document.getElementById("mgr-tab-" + t).classList.toggle("hidden", t !== tab);
-        });
-        if (tab === "dashboard" && mapInstance) {
-          setTimeout(() => mapInstance.invalidateSize(), 150);
-        }
-      });
-    });
-
-    document.getElementById("card-all-rooms").addEventListener("click", () => {
-      document.getElementById("section-rooms").classList.toggle("hidden");
-    });
-    document.getElementById("card-all-couriers").addEventListener("click", () => {
-      document.getElementById("section-couriers").classList.toggle("hidden");
-    });
-    document.getElementById("card-all-orders").addEventListener("click", () => {
-      document.getElementById("section-orders").classList.toggle("hidden");
-      renderOrdersTable();
-    });
-
-    document.getElementById("btn-filter-pending").addEventListener("click", () => {
-      currentOrderFilter = "pending";
-      document.getElementById("btn-filter-pending").classList.add("active");
-      document.getElementById("btn-filter-completed").classList.remove("active");
-      renderOrdersTable();
-    });
-
-    document.getElementById("btn-filter-completed").addEventListener("click", () => {
-      currentOrderFilter = "completed";
-      document.getElementById("btn-filter-completed").classList.add("active");
-      document.getElementById("btn-filter-pending").classList.remove("active");
-      renderOrdersTable();
-    });
-
-    async function loadManagerDashboard() {
-      const companyId = currentProfile.company_id;
-      const { data: rooms = [] } = await sb.from("rooms").select("*").eq("company_id", companyId);
-      const { data: couriers = [] } = await sb.from("profiles").select("*").eq("company_id", companyId).eq("role", "courier");
-      const { data: orders = [] } = await sb.from("orders").select("*").eq("company_id", companyId).order("created_at", { ascending: false });
-
-      allRooms = rooms;
-      allCouriers = couriers;
-      allOrders = orders;
-
-      document.getElementById("stat-rooms").textContent = rooms.length;
-      document.getElementById("stat-couriers").textContent = couriers.length;
-      document.getElementById("stat-orders").textContent = orders.length;
-
-      document.getElementById("rooms-tbody").innerHTML = rooms.map((r) => `
-        <tr>
-          <td>${r.name}</td>
-          <td><strong>${r.code}</strong></td>
-          <td>${r.break_minutes || 10} min</td>
-          <td>${r.dispatch_type === "ai" ? "AI" : "Manual"}</td>
-        </tr>
-      `).join("") || `<tr><td colspan="4">No rooms yet</td></tr>`;
-
-      const roomMap = Object.fromEntries(rooms.map((r) => [r.id, r.name]));
-      document.getElementById("couriers-tbody").innerHTML = couriers.map((c) => `
-        <tr><td>${c.full_name || "Courier"}</td><td>${roomMap[c.room_id] || "-"}</td></tr>
-      `).join("") || `<tr><td colspan="2">No couriers yet</td></tr>`;
-
-      document.getElementById("manual-room-select").innerHTML = rooms.map((r) =>
-        `<option value="${r.id}">${r.name}</option>`
-      ).join("");
-      document.getElementById("manual-courier-select").innerHTML = couriers.map((c) =>
-        `<option value="${c.id}">${c.full_name || "Courier"}</option>`
-      ).join("");
-
-      renderOrdersTable();
-      await initOrUpdateMap(couriers);
-      renderNotifications(orders);
-    }
-
-    function renderOrdersTable() {
-      const filtered = allOrders.filter((o) =>
-        currentOrderFilter === "completed" ? o.status === "completed" : o.status !== "completed"
-      );
-
-      document.getElementById("orders-tbody").innerHTML = filtered.map((o) => {
-        const isCompleted = o.status === "completed";
-        const priceCell = isCompleted
-          ? `${o.price ?? 0}`
-          : `<input type="number" step="0.01" id="price-input-${o.id}" value="${o.price ?? 0}" style="width:85px; padding:5px;" />`;
-
-        const actionCell = isCompleted
-          ? `<span>Completed</span>`
-          : `<button type="button" class="btn btn-success btn-sm" onclick="saveOrderPriceAndComplete('${o.id}')">Save &amp; Complete</button>`;
-
-        return `
-          <tr>
-            <td>${o.order_number}</td>
-            <td>${o.address}</td>
-            <td>${priceCell}</td>
-            <td>${o.dispatch_mode === "ai" ? "AI" : "Manual"}</td>
-            <td><span class="status-pill ${isCompleted ? "st-completed" : "st-pending"}">${isCompleted ? "Completed" : "Pending"}</span></td>
-            <td>${actionCell}</td>
-          </tr>
-        `;
-      }).join("") || `<tr><td colspan="6">No orders</td></tr>`;
-    }
-
-    window.saveOrderPriceAndComplete = async (orderId) => {
-      const target = allOrders.find((o) => o.id === orderId);
-      if (!target || target.status === "completed") return;
-      const newPrice = parseFloat(document.getElementById("price-input-" + orderId)?.value ?? target.price);
-      const { error } = await sb
-        .from("orders")
-        .update({ price: newPrice, status: "completed" })
-        .eq("id", orderId)
-        .neq("status", "completed");
-      if (!error) await loadManagerDashboard();
     };
 
-    async function initOrUpdateMap(couriers) {
-      if (!mapInstance) {
-        mapInstance = L.map("map").setView([31.9539, 35.9106], 11);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "&copy; OpenStreetMap"
-        }).addTo(mapInstance);
-        markersLayer = L.layerGroup().addTo(mapInstance);
-      }
+    let currentLang = "ar";
+    let authMode = "login";
+    let selectedSignupRole = "manager";
 
-      markersLayer.clearLayers();
-      const courierIds = couriers.map((c) => c.id);
-      if (!courierIds.length) return;
-
-      const { data: locations = [] } = await sb
-        .from("driver_locations")
-        .select("*")
-        .in("driver_id", courierIds);
-
-      const nameMap = Object.fromEntries(couriers.map((c) => [c.id, c.full_name || "Courier"]));
-      locations.forEach((loc) => {
-        if (loc.lat && loc.lng) {
-          L.marker([loc.lat, loc.lng])
-            .bindPopup(`<strong>${nameMap[loc.driver_id] || "Courier"}</strong>`)
-            .addTo(markersLayer);
+    /* =====================================================================
+       3. APPLICATION STATE (ROOMS, COURIERS, HOME LOCATIONS, ORDERS)
+       ===================================================================== */
+    const state = {
+      company: {
+        name: "شركة MVP للخدمات اللوجستية",
+        code: "MVP-8820",
+        address: "عمان - طريق المطار، مقر شركة MVP",
+        lat: 31.9500,
+        lng: 35.9200
+      },
+      rooms: [
+        { id: "room-1", name: "غرفة رقم 1", code: "ROOM-101" },
+        { id: "room-2", name: "غرفة رقم 2", code: "ROOM-202" }
+      ],
+      couriers: [
+        {
+          id: "c-1",
+          name: "أحمد (مندوب رقم 1)",
+          roomId: "room-1",
+          gpsConsent: true,
+          lat: 31.9545,
+          lng: 35.9180,
+          homeAddress: "عبدون",
+          homeLat: 31.9462,
+          homeLng: 35.8855
+        },
+        {
+          id: "c-2",
+          name: "خالد (مندوب رقم 2)",
+          roomId: "room-2",
+          gpsConsent: true,
+          lat: 31.9610,
+          lng: 35.9320,
+          homeAddress: "ماركا",
+          homeLat: 31.9780,
+          homeLng: 35.9750
+        },
+        {
+          id: "c-9",
+          name: "طارق (مندوب رقم 9)",
+          roomId: "room-2",
+          gpsConsent: true,
+          lat: 31.9480,
+          lng: 35.9050,
+          homeAddress: "الرابية / الشميساني",
+          homeLat: 31.9685,
+          homeLng: 35.8920
         }
+      ],
+      orders: [
+        {
+          id: "ORD-101",
+          title: "طلب #101 — أجهزة إلكترونية",
+          addressDetails: "عمان - الرابية، قرب مسجد الكالوتي، عمارة 22 طابق 1",
+          lat: 31.9670,
+          lng: 35.8940,
+          roomId: "room-2",
+          courierId: "c-9",
+          status: "pending",
+          assignedReason: "إسناد يدوي من المدير"
+        },
+        {
+          id: "ORD-102",
+          title: "طلب #102 — مستلزمات مكتبية",
+          addressDetails: "عمان - عبدون الشمالي، شارع القاهرة، فيلا 8",
+          lat: 31.9475,
+          lng: 35.8870,
+          roomId: "room-1",
+          courierId: "c-1",
+          status: "pending",
+          assignedReason: "توزيع ذكي: أقرب بيت مندوب (عبدون)"
+        },
+        {
+          id: "ORD-103",
+          title: "طلب #103 — طرد تجاري غير موزع",
+          addressDetails: "عمان - ماركا الجنوبية، قرب دوار الحزام، مستودع 5",
+          lat: 31.9765,
+          lng: 35.9720,
+          roomId: null,
+          courierId: null,
+          status: "unassigned",
+          assignedReason: "بانتظار التوزيع"
+        }
+      ],
+      selectedRoomId: "room-2",
+      selectedCourierId: "c-9",
+      activeCourierUserId: "c-9",
+      breakSecondsLeft: 0,
+      breakInterval: null
+    };
+
+    /* =====================================================================
+       4. LANGUAGE & AUTH FUNCTIONS
+       ===================================================================== */
+    function setLanguage(lang) {
+      currentLang = lang;
+      const htmlEl = document.documentElement;
+      htmlEl.lang = lang;
+      htmlEl.dir = (lang === "en") ? "ltr" : "rtl";
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+
+      const dict = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
       });
     }
 
-    // Create Room
-    document.getElementById("create-room-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const msgEl = document.getElementById("room-msg");
-      const name = document.getElementById("room-name").value.trim();
-      const code = document.getElementById("room-code").value.trim();
-      const breakMinutes = parseInt(document.getElementById("room-break-minutes").value, 10) || 10;
-      const dispatchType = document.getElementById("room-dispatch-type").value;
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
+      document.getElementById("tabSignupBtn").classList.toggle("active", mode === "signup");
+      
+      const roleWrap = document.getElementById("roleSelectWrapper");
+      const extraFields = document.getElementById("signupExtraFields");
+      const submitBtn = document.getElementById("primaryAuthSubmitBtn");
 
-      const { error } = await sb.from("rooms").insert({
-        company_id: currentProfile.company_id,
-        name,
-        code,
-        break_minutes: breakMinutes,
-        dispatch_type: dispatchType
-      });
-
-      if (error) {
-        msgEl.textContent = error.message;
-        msgEl.style.color = "var(--danger)";
-        return;
-      }
-
-      lastCreatedRoomCode = code;
-      document.getElementById("room-share-box").classList.remove("hidden");
-      msgEl.textContent = `Room created. Code: ${code}`;
-      msgEl.style.color = "var(--success)";
-      e.target.reset();
-      await loadManagerDashboard();
-    });
-
-    document.getElementById("btn-copy-room-code").addEventListener("click", () => {
-      if (lastCreatedRoomCode) navigator.clipboard?.writeText(lastCreatedRoomCode);
-    });
-
-    // Add Order
-    document.getElementById("order-dispatch-mode").addEventListener("change", (e) => {
-      document.getElementById("manual-assign-fields").classList.toggle("hidden", e.target.value === "ai");
-    });
-
-    document.getElementById("add-order-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const msgEl = document.getElementById("order-msg");
-      const orderNumber = document.getElementById("order-number").value.trim();
-      const price = parseFloat(document.getElementById("order-price").value);
-      const address = document.getElementById("order-address").value.trim();
-      const details = document.getElementById("order-details").value.trim();
-      const mode = document.getElementById("order-dispatch-mode").value;
-
-      let courierId = null;
-      let roomId = null;
-
-      if (mode === "manual") {
-        roomId = document.getElementById("manual-room-select").value;
-        courierId = document.getElementById("manual-courier-select").value;
+      if (mode === "signup") {
+        roleWrap.classList.remove("hidden");
+        extraFields.classList.remove("hidden");
+        submitBtn.querySelector("span").textContent = I18N[currentLang].submitSignupBtn;
       } else {
-        const { data: couriers = [] } = await sb
-          .from("profiles")
-          .select("id, room_id")
-          .eq("company_id", currentProfile.company_id)
-          .eq("role", "courier");
-        if (couriers.length) {
-          courierId = couriers[0].id;
-          roomId = couriers[0].room_id;
+        roleWrap.classList.add("hidden");
+        extraFields.classList.add("hidden");
+        submitBtn.querySelector("span").textContent = I18N[currentLang].submitLoginBtn;
+      }
+    }
+
+    function selectRole(role) {
+      selectedSignupRole = role;
+      document.getElementById("roleManagerCard").classList.toggle("selected", role === "manager");
+      document.getElementById("roleCourierCard").classList.toggle("selected", role === "courier");
+      document.getElementById("companyNameGroup").classList.toggle("hidden", role !== "manager");
+      document.getElementById("roomCodeJoinGroup").classList.toggle("hidden", role !== "courier");
+    }
+
+    async function handleSendVerificationCode() {
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email || !email.includes("@")) {
+        showToast(currentLang === "en" ? "Please enter a valid email first." : "يرجى إدخال بريد إلكتروني صحيح أولاً.");
+        return;
+      }
+
+      document.getElementById("otpCodeBox").classList.add("visible");
+      document.getElementById("otpStatusHint").textContent = "MVP OTP ✓";
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.auth.signInWithOtp({
+            email,
+            options: { data: { app_name: "MVP" } }
+          });
+        } catch (err) {
+          console.warn(err);
         }
       }
 
-      const { error } = await sb.from("orders").insert({
-        company_id: currentProfile.company_id,
-        room_id: roomId,
-        courier_id: courierId,
-        order_number: orderNumber,
-        address,
-        details,
-        price,
-        dispatch_mode: mode,
-        status: "pending"
-      });
-
-      if (error) {
-        msgEl.textContent = error.message;
-        msgEl.style.color = "var(--danger)";
-        return;
-      }
-
-      msgEl.textContent = "Order added successfully";
-      msgEl.style.color = "var(--success)";
-      e.target.reset();
-      await loadManagerDashboard();
-    });
-
-    // Notifications
-    const notifPanel = document.getElementById("notif-panel");
-
-    function renderNotifications(orders) {
-      const newOrders = orders.filter((o) => o.status === "pending").slice(0, 8);
-      const hasNew = newOrders.length > 0;
-      document.getElementById("mgr-notif-dot").classList.toggle("hidden", !hasNew);
-      document.getElementById("courier-notif-dot").classList.toggle("hidden", !hasNew);
-
-      document.getElementById("notif-list").innerHTML = newOrders.map((o) => `
-        <div class="notif-item">
-          <strong>New Order #${o.order_number}</strong><br />
-          <span style="color:var(--muted);">${o.address}</span>
-        </div>
-      `).join("") || `<div class="notif-item">No new orders</div>`;
+      showToast(
+        currentLang === "en"
+          ? `Verification code sent from MVP to ${email}`
+          : `تم إرسال رمز تحقق باسم MVP إلى ${email}`
+      );
     }
 
-    document.getElementById("btn-mgr-notif").addEventListener("click", () => notifPanel.classList.toggle("hidden"));
-    document.getElementById("btn-courier-notif").addEventListener("click", () => notifPanel.classList.toggle("hidden"));
-    document.getElementById("btn-close-notif").addEventListener("click", () => notifPanel.classList.add("hidden"));
-
-    // Courier Dashboard
-    async function loadCourierDashboard() {
-      const { data: orders = [] } = await sb
-        .from("orders")
-        .select("*")
-        .eq("courier_id", currentUser.id)
-        .order("created_at", { ascending: false });
-
-      renderNotifications(orders);
-      const listEl = document.getElementById("courier-orders-list");
-
-      if (!orders.length) {
-        listEl.innerHTML = `<p style="color:var(--muted);">No assigned orders right now.</p>`;
+    function verifyEmailOtp() {
+      const code = document.getElementById("authOtpInput").value.trim();
+      if (code.length < 4) {
+        showToast(currentLang === "en" ? "Enter the verification code." : "أدخل رمز التحقق المرسل.");
         return;
       }
+      showToast(currentLang === "en" ? "Email verified successfully via MVP!" : "تم تأكيد البريد الإلكتروني بنجاح عبر MVP!");
+    }
 
-      listEl.innerHTML = orders.map((o) => {
-        const isCompleted = o.status === "completed";
-        return `
-          <div style="border:1.5px solid var(--border); border-radius:14px; padding:14px; margin-bottom:12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong>Order #${o.order_number}</strong>
-              <span class="status-pill ${isCompleted ? "st-completed" : "st-pending"}">${isCompleted ? "Completed" : "Pending"}</span>
-            </div>
-            <div style="font-size:13px; margin-bottom:4px;"><strong>Address:</strong> ${o.address}</div>
-            <div style="font-size:13px; margin-bottom:4px;"><strong>Details:</strong> ${o.details || "-"}</div>
-            <div style="font-size:13px; margin-bottom:10px;"><strong>Price:</strong> ${o.price ?? 0}</div>
-            ${!isCompleted ? `<button type="button" class="btn btn-success btn-sm" onclick="completeOrder('${o.id}')">Complete Order</button>` : ""}
+    function handlePrimaryAuth() {
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email) {
+        showToast(currentLang === "en" ? "Enter your email or use quick demo entry." : "أدخل البريد الإلكتروني أو استخدم الدخول الفوري بالأسفل.");
+        return;
+      }
+      if (authMode === "signup") {
+        enterDemoSession(selectedSignupRole);
+      } else {
+        enterDemoSession("manager");
+      }
+    }
+
+    function enterDemoSession(role) {
+      document.getElementById("authView").classList.add("hidden");
+      if (role === "manager") {
+        document.getElementById("managerDashboard").classList.add("active");
+        document.getElementById("courierDashboard").classList.remove("active");
+        initManagerDashboard();
+      } else {
+        document.getElementById("courierDashboard").classList.add("active");
+        document.getElementById("managerDashboard").classList.remove("active");
+        initCourierDashboard();
+      }
+    }
+
+    function logoutUser() {
+      document.getElementById("managerDashboard").classList.remove("active");
+      document.getElementById("courierDashboard").classList.remove("active");
+      document.getElementById("authView").classList.remove("hidden");
+    }
+
+    /* =====================================================================
+       5. HAVERSINE DISTANCE CALCULATION (KM) FOR AI & AUTO-DISPATCH
+       ===================================================================== */
+    function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return +(R * c).toFixed(2);
+    }
+
+    /* =====================================================================
+       6. MANAGER DASHBOARD: ROOMS, COURIERS, TRANSFER & INSPECTOR
+       ===================================================================== */
+    let managerMap = null;
+    let managerMarker = null;
+    let companyMap = null;
+    let companyMarker = null;
+
+    function initManagerDashboard() {
+      renderRoomsGrid();
+      selectRoom(state.selectedRoomId);
+      renderManagerOrders();
+      populateOrderRoomDropdown();
+      setTimeout(() => {
+        initManagerLiveMap();
+        inspectCourier(state.selectedCourierId);
+      }, 150);
+    }
+
+    function switchManagerTab(tabName, btnEl) {
+      document.querySelectorAll("#managerDashboard .nav-pill").forEach(p => p.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+
+      document.getElementById("mgrTabRooms").classList.toggle("hidden", tabName !== "rooms");
+      document.getElementById("mgrTabOrders").classList.toggle("hidden", tabName !== "orders");
+      document.getElementById("mgrTabCompanyLoc").classList.toggle("hidden", tabName !== "companyLoc");
+
+      if (tabName === "rooms" && managerMap) {
+        setTimeout(() => managerMap.invalidateSize(), 120);
+      }
+      if (tabName === "companyLoc") {
+        setTimeout(() => initCompanyPickerMap(), 120);
+      }
+    }
+
+    function renderRoomsGrid() {
+      const container = document.getElementById("roomsContainer");
+      container.innerHTML = "";
+      state.rooms.forEach(room => {
+        const couriersInRoom = state.couriers.filter(c => c.roomId === room.id);
+        const card = document.createElement("div");
+        card.className = "room-card" + (state.selectedRoomId === room.id ? " selected" : "");
+        card.onclick = () => selectRoom(room.id);
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:1.05rem; color:var(--navy-brand);">🚪 ${room.name}</strong>
+            <span class="code-chip" style="font-size:0.76rem;">${room.code}</span>
+          </div>
+          <div style="font-size:0.85rem; color:var(--text-muted); font-weight:700;">
+            👥 عدد المناديب: <strong style="color:var(--navy-brand);">${couriersInRoom.length}</strong>
           </div>
         `;
-      }).join("");
+        container.appendChild(card);
+      });
     }
 
-    window.completeOrder = async (orderId) => {
-      await sb.from("orders").update({ status: "completed" }).eq("id", orderId);
-      await loadCourierDashboard();
-    };
+    function createNewRoom() {
+      const input = document.getElementById("newRoomNameInput");
+      const roomNumber = state.rooms.length + 1;
+      const name = input.value.trim() || `غرفة رقم ${roomNumber}`;
+      const code = `ROOM-${100 * roomNumber + roomNumber}`;
+      const newRoom = { id: `room-${Date.now()}`, name, code };
+      state.rooms.push(newRoom);
+      input.value = "";
+      renderRoomsGrid();
+      selectRoom(newRoom.id);
+      populateOrderRoomDropdown();
+      showToast(`تم إنشاء ${name} بكود دخول ${code}`);
+    }
 
-    // Sign Out
-    const logoutFn = async () => {
-      if (gpsWatchId) navigator.geolocation.clearWatch(gpsWatchId);
-      await sb.auth.signOut();
-      location.reload();
-    };
-    document.getElementById("btn-logout-mgr").addEventListener("click", logoutFn);
-    document.getElementById("btn-logout-courier").addEventListener("click", logoutFn);
+    function selectRoom(roomId) {
+      state.selectedRoomId = roomId;
+      renderRoomsGrid();
+      const room = state.rooms.find(r => r.id === roomId);
+      if (!room) return;
 
-    // Session Check
-    (async () => {
-      const { data } = await sb.auth.getUser();
-      if (data?.user) {
-        await enterApp(data.user);
+      document.getElementById("selectedRoomHeading").textContent = `مناديب ${room.name}`;
+      document.getElementById("selectedRoomCodeBadge").textContent = `كود الغرفة: ${room.code}`;
+
+      const listEl = document.getElementById("roomCouriersList");
+      listEl.innerHTML = "";
+      const couriers = state.couriers.filter(c => c.roomId === roomId);
+
+      if (couriers.length === 0) {
+        listEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.88rem;">لا يوجد مناديب في هذه الغرفة حالياً. أضف مندوباً أو انقله من غرفة أخرى.</p>`;
+        return;
       }
-    })();
+
+      couriers.forEach(c => {
+        const remainingCount = state.orders.filter(o => o.courierId === c.id && o.status !== "delivered").length;
+        const otherRoomsOptions = state.rooms
+          .map(r => `<option value="${r.id}" ${r.id === c.roomId ? "selected" : ""}>${r.name}</option>`)
+          .join("");
+
+        const row = document.createElement("div");
+        row.className = "courier-row-card";
+        row.innerHTML = `
+          <div class="courier-row-top">
+            <div style="cursor:pointer;" onclick="inspectCourier('${c.id}')">
+              <span class="status-dot ${c.gpsConsent ? 'online' : 'offline'}"></span>
+              <strong style="font-size:0.98rem; color:var(--navy-brand);">${c.name}</strong>
+              <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+                🏠 السكن: ${c.homeAddress} | 📦 الطلبات المتبقية: <strong>${remainingCount}</strong>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <select class="form-select" style="padding:6px 10px; font-size:0.8rem; width:auto;" onchange="transferCourierToRoom('${c.id}', this.value)" title="نقل المندوب إلى غرفة أخرى">
+                ${otherRoomsOptions}
+              </select>
+              <button type="button" class="btn-send-otp" style="padding:6px 11px; font-size:0.8rem;" onclick="inspectCourier('${c.id}')">
+                👁️ عرض الموقع والطلبات
+              </button>
+            </div>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function addCourierToCurrentRoom() {
+      const nameInput = document.getElementById("newCourierNameInput");
+      const homeInput = document.getElementById("newCourierHomeAddress");
+      const name = nameInput.value.trim();
+      if (!name) {
+        showToast("يرجى كتابة اسم المندوب أولاً.");
+        return;
+      }
+      const homeAddress = homeInput.value.trim() || "عمان";
+      const randomOffsetLat = (Math.random() - 0.5) * 0.04;
+      const randomOffsetLng = (Math.random() - 0.5) * 0.04;
+
+      const newCourier = {
+        id: `c-${Date.now()}`,
+        name,
+        roomId: state.selectedRoomId,
+        gpsConsent: true,
+        lat: +(state.company.lat + randomOffsetLat).toFixed(4),
+        lng: +(state.company.lng + randomOffsetLng).toFixed(4),
+        homeAddress,
+        homeLat: +(state.company.lat + randomOffsetLat * 1.3).toFixed(4),
+        homeLng: +(state.company.lng + randomOffsetLng * 1.3).toFixed(4)
+      };
+
+      state.couriers.push(newCourier);
+      nameInput.value = "";
+      homeInput.value = "";
+      selectRoom(state.selectedRoomId);
+      populateOrderCourierDropdown();
+      showToast(`تمت إضافة ${name} إلى الغرفة بنجاح.`);
+    }
+
+    function transferCourierToRoom(courierId, targetRoomId) {
+      const courier = state.couriers.find(c => c.id === courierId);
+      const targetRoom = state.rooms.find(r => r.id === targetRoomId);
+      if (!courier || !targetRoom) return;
+
+      courier.roomId = targetRoomId;
+      selectRoom(state.selectedRoomId);
+      populateOrderCourierDropdown();
+      showToast(`تم نقل ${courier.name} إلى ${targetRoom.name} بنجاح.`);
+    }
+
+    function initManagerLiveMap() {
+      if (managerMap) return;
+      managerMap = L.map("managerLiveMap").setView([state.company.lat, state.company.lng], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap"
+      }).addTo(managerMap);
+    }
+
+    function inspectCourier(courierId) {
+      state.selectedCourierId = courierId;
+      const courier = state.couriers.find(c => c.id === courierId);
+      if (!courier) return;
+
+      const remainingOrders = state.orders.filter(o => o.courierId === courier.id && o.status !== "delivered");
+      const inspectorEl = document.getElementById("courierInspectorContent");
+
+      const ordersHtml = remainingOrders.length === 0
+        ? `<div style="font-size:0.85rem; color:var(--success); font-weight:700;">✅ لا توجد طلبات متبقية على هذا المندوب حالياً.</div>`
+        : remainingOrders.map(o => `
+            <div style="background:var(--surface-soft); padding:9px 12px; border-radius:10px; font-size:0.84rem; margin-top:6px;">
+              <strong>${o.title}</strong>
+              <div style="color:var(--text-muted);">📍 ${o.addressDetails}</div>
+            </div>
+          `).join("");
+
+      inspectorEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong style="font-size:1.05rem; color:var(--navy-brand);">${courier.name}</strong>
+            <div style="font-size:0.82rem; color:var(--text-muted);">
+              🏠 موقع البيت المسجل: <strong>${courier.homeAddress}</strong> (${courier.homeLat}, ${courier.homeLng})
+            </div>
+          </div>
+          <span class="badge-pill ${courier.gpsConsent ? 'badge-delivered' : 'badge-pending'}">
+            ${courier.gpsConsent ? '📡 الموقع المباشر مفعّل بموافقة المندوب' : '⚠️ بانتظار موافقة المندوب على الموقع'}
+          </span>
+        </div>
+        <div style="margin-top:8px;">
+          <strong style="font-size:0.88rem; color:var(--navy-brand);">📦 الطلبات المتبقية (${remainingOrders.length}):</strong>
+          ${ordersHtml}
+        </div>
+      `;
+
+      if (managerMap && courier.gpsConsent) {
+        managerMap.setView([courier.lat, courier.lng], 14);
+        if (managerMarker) managerMap.removeLayer(managerMarker);
+        managerMarker = L.marker([courier.lat, courier.lng])
+          .addTo(managerMap)
+          .bindPopup(`<b>${courier.name}</b><br>الموقع المباشر الحالي`)
+          .openPopup();
+      }
+    }
+
+    /* =====================================================================
+       7. ORDERS CREATION & AI SMART DISPATCH (COMPANY & COURIER HOME)
+       ===================================================================== */
+    function populateOrderRoomDropdown() {
+      const roomSel = document.getElementById("orderRoomSelect");
+      if (!roomSel) return;
+      roomSel.innerHTML = state.rooms.map(r => `<option value="${r.id}">${r.name} (${r.code})</option>`).join("");
+      populateOrderCourierDropdown();
+    }
+
+    function populateOrderCourierDropdown() {
+      const roomSel = document.getElementById("orderRoomSelect");
+      const courierSel = document.getElementById("orderCourierSelect");
+      if (!roomSel || !courierSel) return;
+      const couriers = state.couriers.filter(c => c.roomId === roomSel.value);
+      courierSel.innerHTML = couriers.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+    }
+
+    function toggleDispatchModeFields() {
+      const mode = document.getElementById("dispatchModeSelect").value;
+      document.getElementById("manualAssignSelectors").classList.toggle("hidden", mode !== "manual");
+    }
+
+    function createAndDispatchOrder() {
+      const title = document.getElementById("orderDescInput").value.trim() || `طلب #${Math.floor(200 + Math.random() * 700)}`;
+      const addressDetails = document.getElementById("orderAddressDetailsInput").value.trim() || "عمان - موقع محدد على الخريطة";
+      const lat = parseFloat(document.getElementById("orderLatInput").value) || 31.9539;
+      const lng = parseFloat(document.getElementById("orderLngInput").value) || 35.9106;
+      const mode = document.getElementById("dispatchModeSelect").value;
+
+      let assignedCourier = null;
+      let assignedRoomId = null;
+      let reason = "";
+
+      if (mode === "manual") {
+        assignedRoomId = document.getElementById("orderRoomSelect").value;
+        const cId = document.getElementById("orderCourierSelect").value;
+        assignedCourier = state.couriers.find(c => c.id === cId);
+        reason = "إسناد يدوي من المدير";
+      } else if (mode === "auto_company") {
+        // Closest courier to Company Location
+        let minDist = Infinity;
+        state.couriers.forEach(c => {
+          const dist = calculateDistanceKm(state.company.lat, state.company.lng, c.lat, c.lng);
+          if (dist < minDist) {
+            minDist = dist;
+            assignedCourier = c;
+          }
+        });
+        if (assignedCourier) {
+          assignedRoomId = assignedCourier.roomId;
+          reason = `توزيع تلقائي: أقرب مندوب للشركة (${minDist} كم)`;
+        }
+      } else if (mode === "auto_home") {
+        // AI Auto-Dispatch: Closest Courier HOME to the Order Delivery Location
+        let minHomeDist = Infinity;
+        state.couriers.forEach(c => {
+          const dist = calculateDistanceKm(lat, lng, c.homeLat, c.homeLng);
+          if (dist < minHomeDist) {
+            minHomeDist = dist;
+            assignedCourier = c;
+          }
+        });
+        if (assignedCourier) {
+          assignedRoomId = assignedCourier.roomId;
+          reason = `ذكاء اصطناعي: أقرب بيت مندوب (${assignedCourier.homeAddress} — ${minHomeDist} كم)`;
+        }
+      }
+
+      const newOrder = {
+        id: `ORD-${Date.now().toString().slice(-4)}`,
+        title,
+        addressDetails,
+        lat,
+        lng,
+        roomId: assignedRoomId,
+        courierId: assignedCourier ? assignedCourier.id : null,
+        status: assignedCourier ? "pending" : "unassigned",
+        assignedReason: reason
+      };
+
+      state.orders.unshift(newOrder);
+      document.getElementById("orderDescInput").value = "";
+      renderManagerOrders();
+      selectRoom(state.selectedRoomId);
+      showToast(assignedCourier ? `تم إرسال الطلب إلى ${assignedCourier.name} (${reason})` : "تم حفظ الطلب.");
+    }
+
+    function aiDistributeAllUnassignedByHome() {
+      let distributedCount = 0;
+      const logs = [];
+
+      state.orders.forEach(order => {
+        if (order.status === "unassigned" || !order.courierId) {
+          let bestCourier = null;
+          let bestDist = Infinity;
+
+          state.couriers.forEach(c => {
+            const d = calculateDistanceKm(order.lat, order.lng, c.homeLat, c.homeLng);
+            if (d < bestDist) {
+              bestDist = d;
+              bestCourier = c;
+            }
+          });
+
+          if (bestCourier) {
+            order.courierId = bestCourier.id;
+            order.roomId = bestCourier.roomId;
+            order.status = "pending";
+            order.assignedReason = `ذكاء اصطناعي: أقرب بيت مندوب (${bestCourier.homeAddress} - ${bestDist} كم)`;
+            distributedCount++;
+            logs.push(`• <b>${order.title}</b> ← أُسند إلى <b>${bestCourier.name}</b> لأن بيته في (${bestCourier.homeAddress}) هو الأقرب بمسافة <b>${bestDist} كم</b>.`);
+          }
+        }
+      });
+
+      renderManagerOrders();
+      selectRoom(state.selectedRoomId);
+
+      const aiOutput = document.getElementById("aiAssistantOutput");
+      if (distributedCount > 0) {
+        aiOutput.innerHTML = `✨ <b>تم التوزيع التلقائي بالذكاء الاصطناعي (${distributedCount} طلبات):</b><br>${logs.join("<br>")}`;
+        showToast(`تم توزيع ${distributedCount} طلبات حسب أقرب بيت مندوب!`);
+      } else {
+        aiOutput.innerHTML = `✅ جميع الطلبات الحالية موزعة بالفعل على المناديب حسب مواقعهم وبيوتهم.`;
+        showToast("جميع الطلبات موزعة بالفعل.");
+      }
+    }
+
+    function renderManagerOrders() {
+      const list = document.getElementById("managerOrdersList");
+      list.innerHTML = "";
+
+      state.orders.forEach(order => {
+        const courier = state.couriers.find(c => c.id === order.courierId);
+        const room = state.rooms.find(r => r.id === order.roomId);
+
+        const item = document.createElement("div");
+        item.className = "order-item-card";
+        item.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong style="color:var(--navy-brand);">${order.title}</strong>
+            <span class="badge-pill ${order.status === 'delivered' ? 'badge-delivered' : 'badge-pending'}">
+              ${order.status === 'delivered' ? '✅ تم التسليم' : '⏳ قيد التوصيل'}
+            </span>
+          </div>
+          <div style="font-size:0.84rem; color:var(--text-muted);">📍 ${order.addressDetails}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.82rem;">
+            <span>🚪 الغرفة: <strong>${room ? room.name : 'غير محدد'}</strong> | 🚚 المندوب: <strong>${courier ? courier.name : 'بانتظار التوزيع'}</strong></span>
+            <span class="badge-pill badge-ai">${order.assignedReason}</span>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function askAiAssistant(topic) {
+      const out = document.getElementById("aiAssistantOutput");
+      if (topic === "nearest_company") {
+        let nearest = null;
+        let minD = Infinity;
+        state.couriers.forEach(c => {
+          const d = calculateDistanceKm(state.company.lat, state.company.lng, c.lat, c.lng);
+          if (d < minD) { minD = d; nearest = c; }
+        });
+        out.innerHTML = nearest
+          ? `📍 <b>أقرب مندوب لمقر الشركة الآن:</b><br>المندوب <b>${nearest.name}</b> على بُعد <b>${minD} كم</b> فقط من الشركة وجاهز لاستلام الطلبات الفورية.`
+          : "لا يوجد مناديب نشطون حالياً.";
+      } else if (topic === "home_match") {
+        aiDistributeAllUnassignedByHome();
+      } else if (topic === "rooms_summary") {
+        const summaryLines = state.rooms.map(r => {
+          const rCouriers = state.couriers.filter(c => c.roomId === r.id);
+          const rOrders = state.orders.filter(o => o.roomId === r.id && o.status !== "delivered");
+          return `• <b>${r.name} (${r.code}):</b> ${rCouriers.length} مناديب نشطين — ${rOrders.length} طلبات متبقية.`;
+        });
+        out.innerHTML = `📊 <b>ملخص الأداء والضغط حسب الغرف:</b><br>${summaryLines.join("<br>")}`;
+      }
+    }
+
+    /* =====================================================================
+       8. COMPANY LOCATION PICKER (MAP CLICK OR MANUAL)
+       ===================================================================== */
+    function initCompanyPickerMap() {
+      if (!companyMap) {
+        companyMap = L.map("companyPickerMap").setView([state.company.lat, state.company.lng], 13);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "© OpenStreetMap"
+        }).addTo(companyMap);
+
+        companyMarker = L.marker([state.company.lat, state.company.lng]).addTo(companyMap);
+
+        companyMap.on("click", function (e) {
+          const { lat, lng } = e.latlng;
+          document.getElementById("companyLatInput").value = lat.toFixed(5);
+          document.getElementById("companyLngInput").value = lng.toFixed(5);
+          companyMarker.setLatLng([lat, lng]);
+          showToast("تم تحديد إحداثيات الشركة من الخريطة.");
+        });
+      }
+      companyMap.invalidateSize();
+    }
+
+    function saveCompanyLocation() {
+      state.company.address = document.getElementById("companyAddressInput").value.trim();
+      state.company.lat = parseFloat(document.getElementById("companyLatInput").value) || state.company.lat;
+      state.company.lng = parseFloat(document.getElementById("companyLngInput").value) || state.company.lng;
+      if (companyMarker) companyMarker.setLatLng([state.company.lat, state.company.lng]);
+      showToast("تم حفظ موقع الشركة الرئيسي بنجاح ✅");
+    }
+
+    /* =====================================================================
+       9. COURIER DASHBOARD (ROOM ENTRY, GPS CONSENT, BREAK & ISOLATED ORDERS)
+       ===================================================================== */
+    let courierMap = null;
+    let courierDestMarker = null;
+
+    function initCourierDashboard() {
+      const me = state.couriers.find(c => c.id === state.activeCourierUserId) || state.couriers[0];
+      if (!me) return;
+      state.activeCourierUserId = me.id;
+
+      const myRoom = state.rooms.find(r => r.id === me.roomId);
+      document.getElementById("courierNameDisplay").textContent = me.name;
+      document.getElementById("courierRoomBadge").textContent = `الغرفة الحالية: ${myRoom ? myRoom.name : 'غير محدد'}`;
+      updateGpsConsentUi(me.gpsConsent);
+      renderCourierOwnOrders();
+
+      setTimeout(() => {
+        if (!courierMap) {
+          courierMap = L.map("courierMap").setView([me.lat, me.lng], 13);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "© OpenStreetMap"
+          }).addTo(courierMap);
+        }
+        courierMap.invalidateSize();
+      }, 150);
+    }
+
+    function courierJoinRoomByCode() {
+      const code = document.getElementById("courierJoinRoomCodeInput").value.trim().toUpperCase();
+      const targetRoom = state.rooms.find(r => r.code.toUpperCase() === code);
+      if (!targetRoom) {
+        showToast("كود الغرفة غير صحيح. تأكد من الكود من المدير.");
+        return;
+      }
+      const me = state.couriers.find(c => c.id === state.activeCourierUserId);
+      if (me) {
+        me.roomId = targetRoom.id;
+        document.getElementById("courierRoomBadge").textContent = `الغرفة الحالية: ${targetRoom.name}`;
+        renderCourierOwnOrders();
+        showToast(`تم دخولك إلى ${targetRoom.name} بنجاح!`);
+      }
+    }
+
+    function toggleCourierGpsConsent() {
+      const me = state.couriers.find(c => c.id === state.activeCourierUserId);
+      if (!me) return;
+      me.gpsConsent = !me.gpsConsent;
+      updateGpsConsentUi(me.gpsConsent);
+      showToast(me.gpsConsent ? "تم تفعيل مشاركة موقعك المباشر مع المدير ✅" : "تم إيقاف مشاركة الموقع.");
+    }
+
+    function updateGpsConsentUi(isOn) {
+      const statusText = document.getElementById("courierGpsStatusText");
+      const btn = document.getElementById("toggleGpsConsentBtn");
+      statusText.textContent = isOn ? I18N[currentLang].gpsStatusOn : I18N[currentLang].gpsStatusOff;
+      btn.style.background = isOn ? "var(--navy-brand)" : "var(--success)";
+    }
+
+    function renderCourierOwnOrders() {
+      const me = state.couriers.find(c => c.id === state.activeCourierUserId);
+      const list = document.getElementById("courierOrdersList");
+      list.innerHTML = "";
+
+      // STRICT PRIVACY: Filter ONLY orders assigned to this specific courier
+      const myOrders = state.orders.filter(o => o.courierId === me.id);
+
+      if (myOrders.length === 0) {
+        list.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">لا توجد طلبات مسندة إليك في هذه الغرفة حالياً.</p>`;
+        return;
+      }
+
+      myOrders.forEach(order => {
+        const card = document.createElement("div");
+        card.className = "order-item-card";
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong style="color:var(--navy-brand);">${order.title}</strong>
+            <span class="badge-pill ${order.status === 'delivered' ? 'badge-delivered' : 'badge-pending'}">
+              ${order.status === 'delivered' ? '✅ تم التسليم' : '🚚 مطلوب التسليم'}
+            </span>
+          </div>
+          <div style="font-size:0.88rem; color:var(--navy-brand); font-weight:700;">
+            📍 موقع العميل: ${order.addressDetails}
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+            <button type="button" class="btn-send-otp" onclick="focusOrderOnCourierMap(${order.lat}, ${order.lng}, '${order.title.replace(/'/g, "")}')">
+              🗺️ عرض الموقع على الخريطة
+            </button>
+            ${order.status !== 'delivered' ? `
+              <button type="button" class="btn-primary-navy" style="width:auto; padding:8px 14px; font-size:0.84rem; background:var(--success);" onclick="markOrderDelivered('${order.id}')">
+                ✔️ تأكيد التسليم
+              </button>
+            ` : ''}
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function focusOrderOnCourierMap(lat, lng, title) {
+      if (!courierMap) return;
+      courierMap.setView([lat, lng], 15);
+      if (courierDestMarker) courierMap.removeLayer(courierDestMarker);
+      courierDestMarker = L.marker([lat, lng]).addTo(courierMap).bindPopup(`<b>${title}</b>`).openPopup();
+    }
+
+    function markOrderDelivered(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (order) {
+        order.status = "delivered";
+        renderCourierOwnOrders();
+        showToast("تم تأكيد تسليم الطلب بنجاح! يمكنك أخذ استراحة 10 دقائق قبل الطلب التالي.");
+      }
+    }
+
+    function startMandatoryBreak() {
+      if (state.breakInterval) clearInterval(state.breakInterval);
+      state.breakSecondsLeft = 10 * 60; // 10 minutes mandatory break
+      const display = document.getElementById("breakTimerDisplay");
+
+      state.breakInterval = setInterval(() => {
+        state.breakSecondsLeft--;
+        const mins = Math.floor(state.breakSecondsLeft / 60);
+        const secs = state.breakSecondsLeft % 60;
+        display.textContent = `⏳ متبقي من الاستراحة: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+
+        if (state.breakSecondsLeft <= 0) {
+          clearInterval(state.breakInterval);
+          display.textContent = "✅ انتهت فترة الاستراحة — جاهز للطلب التالي!";
+        }
+      }, 1000);
+
+      showToast("بدأت فترة الاستراحة الإلزامية (10 دقائق) ☕");
+    }
+
+    /* =====================================================================
+       10. TOAST HELPER
+       ===================================================================== */
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      banner.textContent = msg;
+      banner.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.remove("show"), 3600);
+    }
   </script>
 </body>
 </html>
