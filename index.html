@@ -529,7 +529,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const BREAK_SECONDS = 10 * 60;
-    const STORAGE_KEY = 'mvp_login_ui_v4';
+    const STORAGE_KEY = 'mvp_login_ui_v5';
     const DEFAULT_SB_URL = 'https://jnbnxncuzvnywayexxte.supabase.co';
     const DEFAULT_SB_KEY = 'sb_publishable__9i8Y6Y20JN6iF3SFqOzIg_3KjOlslJ';
 
@@ -576,7 +576,7 @@
 
     function loadSaved() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mvp_login_ui_v4');
         if (raw) {
           state = { ...state, ...JSON.parse(raw) };
         }
@@ -728,20 +728,7 @@
       );
     }
 
-    document.getElementById('btnAllowEntry').addEventListener('click', async () => {
-      const client = sbClient || createSbClient();
-      const { data } = client ? await client.auth.getSession() : { data: { session: null } };
-      requestAutoLocation(async () => {
-        if (data && data.session && data.session.user) {
-          await syncProfileWithSupabase(data.session.user);
-          showWorkspaceScreen();
-        } else {
-          showAuthScreen();
-        }
-      });
-    });
-
-    document.getElementById('btnManualLoc').addEventListener('click', async () => {
+    async function completeSessionOrAuth() {
       const client = sbClient || createSbClient();
       const { data } = client ? await client.auth.getSession() : { data: { session: null } };
       if (data && data.session && data.session.user) {
@@ -750,6 +737,16 @@
       } else {
         showAuthScreen();
       }
+    }
+
+    document.getElementById('btnAllowEntry').addEventListener('click', () => {
+      requestAutoLocation(async () => {
+        await completeSessionOrAuth();
+      });
+    });
+
+    document.getElementById('btnManualLoc').addEventListener('click', async () => {
+      await completeSessionOrAuth();
     });
 
     async function loginWithGoogle() {
@@ -1103,9 +1100,17 @@
       autofillForm();
       const client = createSbClient();
 
+      const hasAuthParams =
+        window.location.search.includes('code=') ||
+        window.location.hash.includes('access_token=') ||
+        window.location.hash.includes('refresh_token=');
+
       if (client) {
         client.auth.onAuthStateChange(async (event, session) => {
           if (session && session.user) {
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState({}, document.title, window.location.pathname);
+            }
             await syncProfileWithSupabase(session.user);
             showWorkspaceScreen();
           } else if (event === 'SIGNED_OUT') {
@@ -1121,15 +1126,16 @@
           }
           await syncProfileWithSupabase(data.session.user);
           showWorkspaceScreen();
-        } else {
-          document.getElementById('permStatus').textContent = 'بانتظار موافقتك للدخول وتفعيل الموقع.';
+          return;
         }
       }
 
-      setInterval(() => {
-        updateBreakTimer();
-        if (workspaceOpenedOnce) renderOrders();
-      }, 1000);
+      if (hasAuthParams) {
+        showAuthScreen();
+        return;
+      }
+
+      document.getElementById('permStatus').textContent = 'بانتظار موافقتك للدخول وتفعيل الموقع.';
     })();
   </script>
 </body>
