@@ -3,524 +3,1261 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MVP</title>
+  <title>MVP — منصة إدارة الشركة والموظفين</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --navy: #0b2d6b;
+      --navy-dark: #0a2558;
+      --navy: #0e357c;
       --blue: #1558c0;
       --blue-bright: #1d6fe8;
+      --blue-soft: #eef5ff;
       --cyan: #23a6f0;
-      --bg: #eef4fb;
+      --bg: #eaf2fc;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --border: #dbe6f3;
-      --green: #15803d;
-      --amber: #b45309;
-      --red: #b91c1c;
+      --border: #dbe6f5;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --shadow: 0 18px 42px rgba(10, 37, 88, 0.12);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: linear-gradient(135deg, #dce9f9 0%, #eef5fc 55%, #d6e6fa 100%);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(135deg, #d8e7fa 0%, #eef5fd 50%, #cfe1f8 100%);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px;
     }
-    .container { max-width: 1040px; margin: 0 auto; }
+    .hidden { display: none !important; }
+    button, input, select { font-family: inherit; }
 
-    .gate-card {
-      max-width: 560px;
-      margin: 36px auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 16px 40px rgba(11, 45, 107, 0.12);
+    /* ================= شاشات الدخول والتسجيل ================= */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
     }
-
-    .auth-split {
+    .auth-frame {
+      width: 100%;
+      max-width: 1120px;
+      border-radius: 26px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #e8f1fd 0%, #bdd7f7 52%, #1d64c8 100%);
+      box-shadow: 0 24px 60px rgba(10, 37, 88, 0.18);
+      border: 1px solid rgba(255,255,255,0.85);
       display: grid;
       grid-template-columns: 1fr;
-      gap: 16px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: 0 18px 45px rgba(11, 45, 107, 0.14);
+      position: relative;
     }
-    @media (min-width: 820px) {
-      .auth-split {
-        grid-template-columns: 1fr 1.15fr;
-        padding: 20px;
-      }
+    @media (min-width: 900px) {
+      .auth-frame { grid-template-columns: 440px 1fr; min-height: 620px; }
     }
 
-    .form-panel {
-      background: #f8fbff;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-    }
-
-    .brand-logo {
+    /* العمود الأيمن: البطاقة البيضاء */
+    .auth-right {
+      padding: 22px 24px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
-      margin-bottom: 10px;
-    }
-    .chain-svg { width: 58px; height: 34px; margin-bottom: 4px; }
-    .brand-word {
-      font-size: 30px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      color: var(--navy);
-      line-height: 1;
-    }
-    .brand-word span { color: var(--blue-bright); }
-    .brand-sub {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--blue);
-      margin-top: 4px;
-    }
-    .welcome-title {
-      text-align: center;
-      font-size: 15px;
-      font-weight: 800;
-      color: #1e293b;
-      margin: 8px 0 14px;
-    }
-
-    .role-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .role-tab {
-      border: 1.5px solid #cbd5e1;
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 10px 8px;
-      text-align: center;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .role-tab.active {
-      background: linear-gradient(180deg, #1d6fe8 0%, #0d47a1 100%);
-      border-color: #0d47a1;
-      color: #ffffff;
-      box-shadow: 0 6px 16px rgba(13, 71, 161, 0.25);
-    }
-    .role-tab strong { display: block; font-size: 13px; margin-top: 3px; }
-    .role-tab small { display: block; font-size: 10px; opacity: 0.88; }
-
-    .input-group {
-      position: relative;
-      margin-bottom: 10px;
-    }
-    .input-group input, .input-group select, select.field {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 11px;
-      font-size: 14px;
-      background: #ffffff;
-      color: var(--text);
-    }
-    .input-group input:focus, select.field:focus {
-      outline: none;
-      border-color: var(--blue-bright);
-    }
-
-    .options-row {
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin: 4px 0 12px;
+      position: relative;
+      z-index: 2;
     }
-    .remember-wrap {
+    .top-lang-bar {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .lang-pill {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid #cbdcf5;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
       display: inline-flex;
       align-items: center;
       gap: 6px;
       cursor: pointer;
-      color: var(--text);
+    }
+    .white-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 16px 38px rgba(14, 53, 124, 0.12);
+      border: 1px solid #e6eef9;
+    }
+    .card-title-mvp {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--navy-dark);
+      margin: 0 0 6px;
+    }
+    .card-title-mvp span { color: var(--blue-bright); }
+    .card-subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 20px;
       font-weight: 600;
     }
-    .remember-wrap input { width: auto; margin: 0; }
-
-    .btn-login-main {
+    .field-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .field-box input, .field-box select {
       width: 100%;
-      padding: 12px;
+      padding: 13px 40px 13px 14px;
+      border: 1.5px solid #dbe5f3;
+      border-radius: 13px;
+      font-size: 14px;
+      background: #f8fbff;
+      color: var(--text);
+      transition: 0.2s;
+    }
+    .field-box input:focus, .field-box select:focus {
+      outline: none;
+      border-color: var(--blue-bright);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(29, 111, 232, 0.12);
+    }
+    .field-icon {
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--blue);
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .btn-primary-grad {
+      width: 100%;
+      padding: 13px 16px;
       border: 0;
-      border-radius: 12px;
-      background: linear-gradient(180deg, #1e73f0 0%, #0b3f91 100%);
+      border-radius: 13px;
+      background: linear-gradient(90deg, #0b3c8c 0%, #1d6fe8 100%);
       color: #ffffff;
       font-size: 15px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 8px 18px rgba(11, 63, 145, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 22px rgba(29, 111, 232, 0.28);
+      transition: transform 0.15s;
     }
-    .btn-google-sub {
+    .btn-primary-grad:active { transform: scale(0.99); }
+    .divider-or {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .divider-or::before, .divider-or::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #dbe5f3;
+    }
+    .btn-outline-card {
       width: 100%;
-      margin-top: 8px;
-      padding: 10px;
-      border: 1.5px solid #bfdbfe;
-      border-radius: 11px;
-      background: #eff6ff;
+      padding: 12px 16px;
+      border: 1.5px solid #cbdcf5;
+      border-radius: 13px;
+      background: #ffffff;
+      color: var(--navy-dark);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-outline-card:hover { background: #f4f8ff; }
+    .btn-google-pill {
+      width: 100%;
+      margin-top: 9px;
+      padding: 10px 14px;
+      border: 1px solid #dbe5f3;
+      border-radius: 12px;
+      background: #f8fbff;
       color: #1e3a8a;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
-    .footer-slogan {
+    .system-tag-bottom {
       text-align: center;
-      margin-top: 12px;
+      margin-top: 14px;
       font-size: 12px;
       font-weight: 700;
       color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
-    .hero-panel {
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      min-height: 410px;
-      background: linear-gradient(160deg, #e9f2fd 0%, #c7def9 48%, #1a66cc 100%);
+    /* بطاقات اختيار نوع الحساب */
+    .role-choice-card {
+      border: 1.5px solid #dbe5f3;
+      background: #f8fbff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .role-choice-card:hover {
+      border-color: var(--blue-bright);
+      background: #eef5ff;
+      transform: translateY(-1px);
+    }
+    .role-choice-info { display: flex; align-items: center; gap: 12px; }
+    .role-icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: #dbeafe;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .role-arrow {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--blue-bright);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+
+    /* العمود الأيسر: الهوية والمزايا وخدمة العملاء */
+    .auth-left {
+      padding: 28px 28px 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 22px 18px 14px;
-      border: 1px solid #b8d3f5;
+      position: relative;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(255,255,255,0.65) 0%, transparent 50%),
+        linear-gradient(165deg, rgba(235,244,255,0.9) 0%, rgba(169,205,248,0.85) 55%, rgba(15,66,148,0.95) 100%);
     }
-    .hero-top { position: relative; z-index: 2; text-align: center; }
-    .hero-headline {
-      margin: 12px auto 14px;
-      max-width: 390px;
-      font-size: 18px;
-      line-height: 1.45;
+    .hero-visual-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    @media (min-width: 640px) {
+      .hero-visual-grid { grid-template-columns: 1.05fr 0.95fr; }
+    }
+    .mvp-big-logo {
+      font-size: 62px;
+      font-weight: 950;
+      letter-spacing: -1px;
+      color: #0b2659;
+      line-height: 0.95;
+      margin: 0 0 10px;
+    }
+    .mvp-big-logo span { color: #1967d2; }
+    .hero-main-title {
+      font-size: 24px;
       font-weight: 900;
-      color: #092556;
+      color: #0a224e;
+      line-height: 1.35;
+      margin: 0 0 10px;
     }
-    .hero-headline span { color: #1258c3; }
-
-    .pillars {
+    .hero-sub-desc {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e3a6d;
+      line-height: 1.5;
+      margin: 0;
+    }
+    .mock-dashboard-art {
+      background: linear-gradient(145deg, #0d3272 0%, #1754b8 100%);
+      border-radius: 18px;
+      padding: 14px;
+      color: #fff;
+      box-shadow: 0 14px 30px rgba(9, 32, 74, 0.25);
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .art-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 54px;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.18);
+    }
+    .art-bars span {
+      flex: 1;
+      background: linear-gradient(180deg, #60a5fa, #93c5fd);
+      border-radius: 4px 4px 0 0;
+    }
+    .art-pins {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .pillars-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      position: relative;
-      z-index: 2;
-    }
-    .pillar {
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      border-radius: 12px;
-      padding: 8px 6px;
-      text-align: center;
-      box-shadow: 0 6px 14px rgba(11, 45, 107, 0.1);
-    }
-    .pillar strong { display: block; font-size: 12px; color: var(--navy); margin-top: 3px; }
-
-    .road-scene {
-      position: relative;
-      z-index: 2;
-      margin-top: 12px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(13,64,138,0.85) 100%);
-      border-radius: 14px;
-      padding: 10px 12px;
+      gap: 10px;
+      background: rgba(13, 56, 128, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 16px;
+      padding: 12px 10px;
       color: #ffffff;
+      margin-top: 18px;
+    }
+    .pillar-cell {
+      text-align: center;
+      padding: 4px;
+      border-left: 1px solid rgba(255,255,255,0.18);
+    }
+    .pillar-cell:last-child { border-left: 0; }
+    .pillar-cell div { font-size: 20px; margin-bottom: 4px; }
+    .pillar-cell strong { display: block; font-size: 12px; line-height: 1.35; }
+    .support-footer-bar {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.25);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+    .support-footer-bar a {
+      color: #ffffff;
+      text-decoration: none;
+      direction: ltr;
+    }
+
+    /* ================= شاشة التسجيل المستقلة (شركة / مندوب) ================= */
+    .single-register-card {
+      width: 100%;
+      max-width: 540px;
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid #dbe6f5;
+    }
+    .reg-top-nav {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 14px;
+    }
+    .back-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid #cbdcf5;
+      background: #f4f8ff;
+      color: var(--navy);
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .loc-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fbff;
+      border: 1.5px solid #dbe5f3;
+      border-radius: 13px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+    .loc-pills { display: flex; gap: 6px; }
+    .loc-pill-btn {
+      border: 1px solid #cbdcf5;
+      background: #ffffff;
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .loc-pill-btn.active {
+      background: var(--blue-bright);
+      color: #ffffff;
+      border-color: var(--blue-bright);
+    }
+    .loc-status-strip {
+      background: #eef5ff;
+      color: var(--navy);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    /* ================= شاشة الغرفة عند أول دخول ================= */
+    .room-gate-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px;
+    }
+    .room-header-bar {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .role-badge-pill {
+      background: linear-gradient(90deg, #0b3c8c, #1d6fe8);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .room-card-box {
+      width: 100%;
+      max-width: 560px;
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid #dbe6f5;
+      text-align: center;
+    }
+    .room-hero-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: #eef5ff;
+      color: var(--blue-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+    .two-col-selects {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: right;
+      margin: 12px 0 16px;
+    }
+    .mini-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+    .mini-field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #dbe5f3;
+      background: #f8fbff;
+      font-weight: 700;
+    }
+    .whatsapp-note {
+      margin-top: 14px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      border-radius: 13px;
+      padding: 11px 14px;
       font-size: 12px;
       font-weight: 700;
     }
 
-    .top-bar {
-      background: var(--card);
+    /* ================= لوحة المدير ولوحة المندوب ================= */
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .main-topbar {
+      background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 18px;
-      margin-bottom: 12px;
+      border-radius: 18px;
+      padding: 12px 18px;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 22px rgba(10, 37, 88, 0.06);
+    }
+    .user-chip {
+      display: flex;
       align-items: center;
       gap: 10px;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 800px) { .grid-2 { grid-template-columns: 1.15fr 0.85fr; } }
-    .card {
-      background: var(--card);
+    .avatar-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1d6fe8, #0b2d6b);
+      color: #fff;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .bell-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+      background: #f8fbff;
+      cursor: pointer;
+      font-size: 18px;
     }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    input.field {
+    .bell-dot {
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    /* تخطيط لوحة المدير مع القائمة الجانبية */
+    .manager-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 960px) {
+      .manager-layout { grid-template-columns: 230px 1fr; }
+    }
+    .sidebar-nav {
+      background: linear-gradient(180deg, #0b2d6b 0%, #12439c 100%);
+      border-radius: 20px;
+      padding: 16px 12px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 540px;
+    }
+    .nav-item-btn {
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 14px;
-      margin-bottom: 10px;
-      background: #fff;
-    }
-    button.act {
       border: 0;
-      border-radius: 10px;
-      padding: 9px 13px;
+      background: transparent;
+      color: rgba(255,255,255,0.85);
+      padding: 11px 14px;
+      border-radius: 12px;
+      text-align: right;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
     }
-    .b-green { background: var(--green); color: #fff; }
-    .b-blue { background: var(--blue-bright); color: #fff; }
-    .b-gray { background: #e2e8f0; color: var(--text); }
-    .b-amber { background: var(--amber); color: #fff; }
-    .b-red { background: var(--red); color: #fff; }
-    .b-dark { background: #1e293b; color: #fff; }
-    #map {
-      height: 290px;
-      width: 100%;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-top: 8px;
-      z-index: 1;
+    .nav-item-btn.active, .nav-item-btn:hover {
+      background: rgba(255,255,255,0.18);
+      color: #ffffff;
     }
-    .order-item, .courier-item {
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kpi-card strong { font-size: 24px; color: var(--navy-dark); display: block; }
+    .kpi-card span { font-size: 12px; color: var(--muted); font-weight: 700; }
+
+    .panel-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .panel-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      background: #f8fafc;
+      margin-bottom: 12px;
     }
-    .tag { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
-    .tag-done { background: #dcfce7; color: var(--green); }
-    .tag-wait { background: #fef3c7; color: var(--amber); }
-    .tag-removed { background: #fee2e2; color: var(--red); }
-    .break-box {
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .room-mini-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #f8fbff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status-dot-green {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-left: 5px;
+    }
+    .map-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .map-tab-btn {
+      border: 1px solid var(--border);
+      background: #f8fbff;
+      color: var(--navy);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .map-tab-btn.active {
+      background: var(--blue-bright);
+      color: #ffffff;
+      border-color: var(--blue-bright);
+    }
+    #managerMap {
+      height: 290px;
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      z-index: 1;
+    }
+
+    /* لوحة المندوب */
+    .courier-shell {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .loc-active-banner {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .break-banner {
       background: #fffbeb;
       border: 1px solid #fde68a;
       color: #92400e;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-weight: 700;
+      border-radius: 14px;
+      padding: 11px 14px;
       font-size: 13px;
-      margin-top: 8px;
+      font-weight: 800;
+      margin-bottom: 12px;
     }
-    .notice {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      margin-top: 8px;
+    .order-hero-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 10px 26px rgba(10, 37, 88, 0.08);
+      margin-bottom: 14px;
     }
-    .warn-box {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #991b1b;
-      padding: 10px 12px;
-      border-radius: 10px;
+    .order-badge-blue {
+      background: #dbeafe;
+      color: var(--navy);
+      padding: 5px 12px;
+      border-radius: 999px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
+    }
+    .metrics-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #f8fbff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .upcoming-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
       margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
-    .hidden { display: none; }
-    .muted { color: var(--muted); font-size: 12px; }
+    .tag-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .tag-wait { background: #fef3c7; color: #b45309; }
+    .tag-done { background: #dcfce7; color: #15803d; }
+    .tag-removed { background: #fee2e2; color: #b91c1c; }
+
+    .btn-sm {
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-blue { background: var(--blue-bright); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-gray { background: #e2e8f0; color: var(--text); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- شاشة السماح بالدخول وتحديد الموقع -->
-    <div class="gate-card" id="permissionGate">
-      <div class="brand-logo">
-        <svg class="chain-svg" viewBox="0 0 80 44" fill="none">
-          <path d="M24 12H16C10.477 12 6 16.477 6 22C6 27.523 10.477 32 16 32H28C33.523 32 38 27.523 38 22" stroke="#1d6fe8" stroke-width="6" stroke-linecap="round"/>
-          <path d="M56 32H64C69.523 32 74 27.523 74 22C74 16.477 69.523 12 64 12H52C46.477 12 42 16.477 42 22" stroke="#0b2d6b" stroke-width="6" stroke-linecap="round"/>
-        </svg>
-        <div class="brand-word">M<span>VP</span></div>
-        <div class="brand-sub">منظومة واحدة - فريق واحد</div>
-      </div>
-      <h2 style="margin: 10px 0 6px; font-size: 17px; text-align: center;">إذن الدخول وتحديد الموقع</h2>
-      <p class="muted" style="text-align: center; margin-bottom: 14px;">
-        نطلب صلاحية الموقع لتعبئة إحداثياتك تلقائياً على الخريطة بدلاً من إدخالها يدوياً، مع حماية خصوصية المناديب فيما بينهم.
-      </p>
-      <div class="row">
-        <button class="act b-blue" style="flex:1;" id="btnAllowEntry">السماح بالدخول وتحديد الموقع تلقائياً</button>
-        <button class="act b-gray" style="flex:1;" id="btnManualLoc">الدخول بإدخال الموقع يدوياً</button>
-      </div>
-      <div class="notice" id="permStatus">جاري التحقق من جلسة الدخول...</div>
-    </div>
 
-    <!-- واجهة الدخول المزدوجة -->
-    <div class="auth-split hidden" id="authCard">
-      <div class="form-panel">
-        <div class="brand-logo">
-          <svg class="chain-svg" viewBox="0 0 80 44" fill="none">
-            <path d="M24 12H16C10.477 12 6 16.477 6 22C6 27.523 10.477 32 16 32H28C33.523 32 38 27.523 38 22" stroke="#1d6fe8" stroke-width="6" stroke-linecap="round"/>
-            <path d="M56 32H64C69.523 32 74 27.523 74 22C74 16.477 69.523 12 64 12H52C46.477 12 42 16.477 42 22" stroke="#0b2d6b" stroke-width="6" stroke-linecap="round"/>
-          </svg>
-          <div class="brand-word">M<span>VP</span></div>
-          <div class="brand-sub">منظومة واحدة - فريق واحد</div>
+  <!-- ================= 1. شاشة تسجيل الدخول واختيار إنشاء حساب ================= -->
+  <div id="viewLogin" class="auth-wrapper">
+    <div class="auth-frame">
+      <!-- العمود الأيمن -->
+      <div class="auth-right">
+        <div class="top-lang-bar">
+          <button class="lang-pill" type="button">🌐 العربية ▾</button>
         </div>
 
-        <div class="welcome-title">مرحباً بك في منصة MVP</div>
+        <!-- حالة 1أ: نموذج تسجيل الدخول -->
+        <div id="loginBox" class="white-card">
+          <h1 class="card-title-mvp">مرحباً بك في <span>MVP</span></h1>
+          <p class="card-subtitle">سجّل الدخول للمتابعة إلى حسابك</p>
 
-        <div class="role-tabs">
-          <div class="role-tab" id="tabManager" onclick="setRole('manager')">
-            <div>🏢</div>
-            <strong>حساب الإدارة</strong>
-            <small>متابعة وإدارة شاملة</small>
-          </div>
-          <div class="role-tab active" id="tabCourier" onclick="setRole('courier')">
-            <div>👤</div>
-            <strong>حساب الموظف</strong>
-            <small>متابعة وإنجاز أعمال</small>
-          </div>
-        </div>
-
-        <div class="input-group">
-          <input id="userName" type="text" placeholder="اسم المستخدم / الاسم الكامل" />
-        </div>
-
-        <div class="input-group">
-          <input id="userEmail" type="email" placeholder="البريد الإلكتروني (اختياري أو لحساب Google)" />
-        </div>
-
-        <div class="input-group" id="companyCodeBox">
-          <input id="companyCode" type="text" placeholder="كود الشركة (عند التسجيل الأول أو تغيير الشركة فقط)" />
-        </div>
-
-        <div class="row" style="margin-bottom:6px;">
-          <input id="latInput" type="number" step="any" placeholder="خط العرض (تلقائي)" style="flex:1; padding:9px 10px; border:1px solid #cbd5e1; border-radius:10px; font-size:12px; background:#fff;" />
-          <input id="lngInput" type="number" step="any" placeholder="خط الطول (تلقائي)" style="flex:1; padding:9px 10px; border:1px solid #cbd5e1; border-radius:10px; font-size:12px; background:#fff;" />
-        </div>
-
-        <div class="options-row">
-          <label class="remember-wrap">
-            <input type="checkbox" id="rememberMe" checked />
-            <span>تذكرني</span>
-          </label>
-          <span style="color:#1d6fe8; font-weight:700;">دخول سريع</span>
-        </div>
-
-        <button class="btn-login-main" onclick="enterWorkspace()">دخول</button>
-        <button class="btn-google-sub" onclick="loginWithGoogle()">المتابعة أو ربط الحساب عبر Google</button>
-
-        <div class="footer-slogan">معاً .. نحو منظومة أكثر ترابطاً</div>
-      </div>
-
-      <div class="hero-panel">
-        <div class="hero-top">
-          <div class="brand-logo">
-            <svg class="chain-svg" viewBox="0 0 80 44" fill="none">
-              <path d="M24 12H16C10.477 12 6 16.477 6 22C6 27.523 10.477 32 16 32H28C33.523 32 38 27.523 38 22" stroke="#1d6fe8" stroke-width="6" stroke-linecap="round"/>
-              <path d="M56 32H64C69.523 32 74 27.523 74 22C74 16.477 69.523 12 64 12H52C46.477 12 42 16.477 42 22" stroke="#0b2d6b" stroke-width="6" stroke-linecap="round"/>
-            </svg>
-            <div class="brand-word">M<span>VP</span></div>
-            <div class="brand-sub">منظومة واحدة - فريق واحد</div>
+          <div class="field-box">
+            <span class="field-icon">✉️</span>
+            <input id="loginEmail" type="email" placeholder="البريد الإلكتروني" />
           </div>
 
-          <div class="hero-headline">
-            <span>الرابط بين الإدارة والموظفين</span><br />
-            لتحقيق أداء أفضل معاً
+          <div class="field-box">
+            <span class="field-icon">🔒</span>
+            <input id="loginPassword" type="password" placeholder="كلمة المرور" />
           </div>
 
-          <div class="pillars">
-            <div class="pillar">
-              <div>🏆</div>
-              <strong>إنجاز متكامل</strong>
+          <button class="btn-primary-grad" type="button" onclick="handleLoginSubmit()">
+            <span>تسجيل الدخول</span>
+            <span>←</span>
+          </button>
+
+          <div class="divider-or">أو</div>
+
+          <button class="btn-outline-card" type="button" onclick="switchAuthCard('chooseRole')">
+            <span>👤+</span>
+            <span>إنشاء حساب</span>
+          </button>
+
+          <button class="btn-google-pill" type="button" onclick="loginWithGoogle()">
+            <span>G</span>
+            <span>المتابعة عبر حساب Google</span>
+          </button>
+
+          <div class="system-tag-bottom">
+            <span>🛡️</span>
+            <span>نظام إدارة الشركة والموظفين</span>
+          </div>
+        </div>
+
+        <!-- حالة 1ب: اختيار نوع الحساب (شركة / مندوب) -->
+        <div id="chooseRoleBox" class="white-card hidden">
+          <div style="text-align:center; font-size:32px; color:#1d6fe8; margin-bottom:4px;">👤+</div>
+          <h2 class="card-title-mvp" style="font-size:22px;">إنشاء حساب جديد</h2>
+          <p class="card-subtitle">اختر نوع الحساب للمتابعة</p>
+
+          <div class="role-choice-card" onclick="openRegisterForm('manager')">
+            <div class="role-choice-info">
+              <div class="role-icon-box">🏢</div>
+              <div>
+                <strong style="display:block; font-size:15px; color:#0b2d6b;">حساب شركة</strong>
+                <small style="color:#64748b; font-weight:600;">لإدارة الشركة والمندوبين</small>
+              </div>
             </div>
-            <div class="pillar">
-              <div>👥</div>
-              <strong>فريق متكامل</strong>
-            </div>
-            <div class="pillar">
-              <div>📈</div>
-              <strong>إدارة أذكى</strong>
-            </div>
+            <div class="role-arrow">‹</div>
           </div>
-        </div>
 
-        <div class="road-scene">
-          <span>🚚 متابعة المسارات والميدان</span>
-          <span id="envBadge">مربوط بمشروع MVP على Supabase</span>
+          <div class="role-choice-card" onclick="openRegisterForm('courier')">
+            <div class="role-choice-info">
+              <div class="role-icon-box">🛵</div>
+              <div>
+                <strong style="display:block; font-size:15px; color:#0b2d6b;">حساب مندوب</strong>
+                <small style="color:#64748b; font-weight:600;">للانضمام إلى فريق الشركة</small>
+              </div>
+            </div>
+            <div class="role-arrow">‹</div>
+          </div>
+
+          <div class="divider-or">أو</div>
+
+          <button class="btn-outline-card" type="button" onclick="switchAuthCard('login')">
+            <span>العودة إلى تسجيل الدخول</span>
+            <span>›</span>
+          </button>
         </div>
       </div>
-    </div>
 
-    <!-- مساحة العمل بعد الدخول -->
-    <div class="hidden" id="workspace">
-      <div class="top-bar">
+      <!-- العمود الأيسر: الهوية والمزايا -->
+      <div class="auth-left">
         <div>
-          <strong id="activeUserTitle" style="font-size:17px;">MVP</strong>
-          <div class="muted" id="activeCompanyInfo">الحساب النشط</div>
-        </div>
-        <div class="row" style="margin-bottom:0;">
-          <button class="act b-gray" onclick="toggleChangeCompany()">تغيير الشركة</button>
-          <button class="act b-dark" onclick="logoutUser()">خروج</button>
-        </div>
-      </div>
-
-      <div id="membershipNoticeBox" class="warn-box hidden"></div>
-
-      <div id="changeCompanyPanel" class="card hidden" style="margin-bottom:12px;">
-        <div class="row" style="margin-bottom:0;">
-          <input id="newCompanyCode" type="text" placeholder="أدخل كود الشركة الجديدة" style="flex:1; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px;" />
-          <button class="act b-amber" onclick="applyNewCompany()">تحديث كود الشركة</button>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3 style="margin:0 0 6px; font-size:16px;">الخريطة والاستراحة بين الطلبات</h3>
-          <div class="break-box" id="breakTimerBox">
-            حالة الاستراحة بين الطلبات: جاهز الآن (استراحة إجبارية 10 دقائق بعد تسليم كل طلب).
+          <div class="hero-visual-grid">
+            <div>
+              <div class="mvp-big-logo">M<span>VP</span></div>
+              <h2 class="hero-main-title">منصة واحدة تجمع الإدارة والموظفين في مكان واحد</h2>
+              <p class="hero-sub-desc">منصة متكاملة لمراقبة المندوبين وتحقيق أعلى مستويات الأداء</p>
+            </div>
+            <div class="mock-dashboard-art">
+              <div class="art-bars">
+                <span style="height:35%"></span>
+                <span style="height:60%"></span>
+                <span style="height:48%"></span>
+                <span style="height:82%"></span>
+                <span style="height:95%"></span>
+              </div>
+              <div class="art-pins">
+                <span>📍 مسارات حية</span>
+                <span>⚡ إنجاز فوري</span>
+              </div>
+            </div>
           </div>
-          <div id="map"></div>
-          <div class="muted" id="coordsReadout" style="margin-top:6px;">الإحداثيات: جاري التحديث...</div>
-        </div>
 
-        <div class="card">
-          <h3 style="margin:0 0 8px; font-size:16px;">الطلبيات والنقل</h3>
-          <div class="row">
-            <input id="newOrderTitle" type="text" placeholder="رقم أو عنوان طلب جديد..." style="flex:1; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px;" />
-            <button class="act b-green" onclick="addOrder()">إضافة</button>
+          <div class="pillars-bar">
+            <div class="pillar-cell">
+              <div>👥</div>
+              <strong>إدارة متكاملة<br/>لفريق العمل</strong>
+            </div>
+            <div class="pillar-cell">
+              <div>📍</div>
+              <strong>مراقبة التسليم<br/>وتتبع المندوبين</strong>
+            </div>
+            <div class="pillar-cell">
+              <div>📈</div>
+              <strong>متابعة الأداء<br/>بشكل لحظي</strong>
+            </div>
           </div>
-          <div id="ordersList"></div>
+        </div>
+
+        <div class="support-footer-bar">
+          <span>🎧 خدمة العملاء</span>
+          <span>|</span>
+          <a href="mailto:amsonmns@gmail.com">✉️ amsonmns@gmail.com</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 2. شاشة تسجيل حساب شركة أو مندوب ================= -->
+  <div id="viewRegister" class="auth-wrapper hidden">
+    <div class="single-register-card">
+      <div class="reg-top-nav">
+        <button class="back-circle-btn" type="button" onclick="backToRoleChoice()">→</button>
+        <div style="text-align:center;">
+          <strong style="font-size:22px; color:#0b2d6b; font-weight:950;">MVP</strong>
+          <div style="font-size:11px; color:#1d6fe8; font-weight:700;">منصة واحدة تجمع الإدارة والموظفين في مكان واحد</div>
+        </div>
+        <span class="lang-pill">🌐 العربية</span>
+      </div>
+
+      <!-- نموذج تسجيل شركة -->
+      <div id="formCompany" class="hidden">
+        <h2 class="card-title-mvp" style="font-size:21px;">🏢 تسجيل حساب شركة</h2>
+        <p class="card-subtitle">أدخل معلومات شركتك للبدء</p>
+
+        <div class="field-box">
+          <span class="field-icon">🏢</span>
+          <input id="regCompanyName" type="text" placeholder="اسم الشركة * — أدخل اسم الشركة" />
+        </div>
+
+        <div class="loc-toggle-row">
+          <span style="font-size:13px; font-weight:800; color:#0b2d6b;">📍 موقع الشركة (اختياري)</span>
+          <div class="loc-pills">
+            <button type="button" class="loc-pill-btn active" id="btnCompAuto" onclick="captureSilentLocation('company', 'auto')">تلقائي</button>
+            <button type="button" class="loc-pill-btn" id="btnCompManual" onclick="captureSilentLocation('company', 'manual')">يدوي</button>
+          </div>
+        </div>
+        <div id="companyLocNote" class="loc-status-strip">📍 سيتم تحديد الموقع تلقائياً</div>
+        <div id="companyManualAreaBox" class="field-box hidden">
+          <span class="field-icon">🗺️</span>
+          <input id="companyAreaName" type="text" placeholder="اكتب اسم المنطقة (مثال: عمّان - عبدون)" />
+        </div>
+
+        <div class="field-box">
+          <span class="field-icon">💼</span>
+          <select id="regCompanyType">
+            <option value="">طبيعة عمل الشركة * — اختر طبيعة العمل</option>
+            <option value="توصيل وطلبات سريعة">توصيل وطلبات سريعة</option>
+            <option value="توزيع مواد غذائية">توزيع مواد غذائية</option>
+            <option value="تجارة إلكترونية وشحن">تجارة إلكترونية وشحن</option>
+            <option value="خدمات لوجستية عامة">خدمات لوجستية عامة</option>
+          </select>
+        </div>
+
+        <div class="field-box">
+          <span class="field-icon">✉️</span>
+          <input id="regCompanyEmail" type="email" placeholder="البريد الإلكتروني * — أدخل البريد الإلكتروني" />
+        </div>
+
+        <div class="field-box">
+          <span class="field-icon">🛡️</span>
+          <input id="regCompanyOtp" type="text" placeholder="رمز الإيميل * — أدخل رمز التحقق المرسل إلى بريدك" />
+        </div>
+
+        <button class="btn-primary-grad" type="button" onclick="completeRegistration('manager')">
+          <span>إنشاء حساب الشركة</span>
+          <span>←</span>
+        </button>
+      </div>
+
+      <!-- نموذج تسجيل مندوب -->
+      <div id="formCourier" class="hidden">
+        <h2 class="card-title-mvp" style="font-size:21px;">🛵 تسجيل حساب مندوب</h2>
+        <p class="card-subtitle">أدخل معلوماتك للانضمام إلى فريق الشركة</p>
+
+        <div class="field-box">
+          <span class="field-icon">👤</span>
+          <input id="regCourierName" type="text" placeholder="الاسم * — أدخل اسمك" />
+        </div>
+
+        <div class="loc-toggle-row">
+          <span style="font-size:13px; font-weight:800; color:#0b2d6b;">📍 موقع المنزل (اختياري)</span>
+          <div class="loc-pills">
+            <button type="button" class="loc-pill-btn active" id="btnCourAuto" onclick="captureSilentLocation('courier', 'auto')">تلقائي</button>
+            <button type="button" class="loc-pill-btn" id="btnCourManual" onclick="captureSilentLocation('courier', 'manual')">يدوي</button>
+          </div>
+        </div>
+        <div id="courierLocNote" class="loc-status-strip">📍 سيتم تحديد الموقع تلقائياً</div>
+        <div id="courierManualAreaBox" class="field-box hidden">
+          <span class="field-icon">🗺️</span>
+          <input id="courierAreaName" type="text" placeholder="اكتب اسم منطقتك (مثال: عمّان - تلاع العلي)" />
+        </div>
+
+        <div class="field-box">
+          <span class="field-icon">🔑</span>
+          <input id="regCourierCompanyCode" type="text" placeholder="كود الشركة * (عند التسجيل الأول أو تغيير الشركة فقط)" />
+        </div>
+
+        <div class="field-box">
+          <span class="field-icon">✉️</span>
+          <input id="regCourierEmail" type="email" placeholder="البريد الإلكتروني * — أدخل البريد الإلكتروني" />
+        </div>
+
+        <div class="field-box">
+          <span class="field-icon">🛡️</span>
+          <input id="regCourierOtp" type="text" placeholder="رمز التحقق * — أدخل رمز التحقق المرسل إلى بريدك" />
+        </div>
+
+        <button class="btn-primary-grad" type="button" onclick="completeRegistration('courier')">
+          <span>إنشاء حساب المندوب</span>
+          <span>←</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 3. شاشة الغرفة أول ما يسجل دخول ================= -->
+  <div id="viewRoomGate" class="room-gate-shell hidden">
+    <div class="room-header-bar">
+      <div class="role-badge-pill">
+        <span id="roomGateRoleIcon">🏢</span>
+        <span id="roomGateRoleLabel">حساب شركة — مدير الشركة</span>
+      </div>
+      <div style="text-align:left;">
+        <strong style="font-size:24px; color:#0b2d6b; font-weight:950;">MVP</strong>
+        <div style="font-size:11px; color:#1d6fe8; font-weight:700;">منصة واحدة تجمع الإدارة والموظفين في مكان واحد</div>
+      </div>
+    </div>
+
+    <!-- للمدير: إنشاء غرفة جديدة -->
+    <div id="managerCreateRoomBox" class="room-card-box hidden">
+      <div class="room-hero-icon">📦+</div>
+      <h2 class="card-title-mvp" style="font-size:22px;">إنشاء غرفة جديدة</h2>
+      <p class="card-subtitle">قم بإنشاء غرفة عمل جديدة وإرسال رمزها إلى المندوبين للانضمام</p>
+
+      <div class="field-box" style="text-align:right;">
+        <label style="display:block; font-size:13px; font-weight:800; color:#0b2d6b; margin-bottom:6px;">اسم الغرفة</label>
+        <span class="field-icon" style="top:68%;">📍</span>
+        <input id="newRoomNameInput" type="text" placeholder="مثال: عمّان - وسط البلد" />
+      </div>
+
+      <div class="two-col-selects">
+        <div class="mini-field">
+          <label>🔄 توزيع الطلبات</label>
+          <select id="newRoomDispatchMode">
+            <option value="manual">يدوي</option>
+            <option value="smart">تلقائي ذكي</option>
+          </select>
+        </div>
+        <div class="mini-field">
+          <label>⏱️ وقت الاستراحة بين الطلبات</label>
+          <select id="newRoomBreakMinutes">
+            <option value="10">10 دقائق (الحد الأدنى)</option>
+            <option value="15">15 دقيقة</option>
+            <option value="20">20 دقيقة</option>
+          </select>
         </div>
       </div>
 
-      <div class="card hidden" id="managerCouriersPanel" style="margin-top:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <h3 style="margin:0; font-size:16px;">إدارة مناديب الشركة (طرد / إعادة)</h3>
-          <button class="act b-blue" onclick="refreshCouriersFromSupabase()">تحديث القائمة</button>
-        </div>
-        <p class="muted" style="margin-top:0;">يتم فصل المندوب أو إعادته بتحديث حالة العضوية والشركة في <code>profiles</code> دون حذف حسابه الشخصي ودون كشف بيانات المناديب لبعضهم.</p>
-        <div id="couriersList"></div>
+      <button class="btn-primary-grad" type="button" onclick="createRoomAndEnter()">
+        <span>إنشاء الغرفة وإرسال الرمز</span>
+        <span>✈️</span>
+      </button>
+
+      <div class="whatsapp-note">
+        💬 سيتم توليد رمز الغرفة فور الإنشاء لتتمكن من إرساله إلى المندوبين عبر الواتساب أو أي وسيلة تواصل أخرى.
+      </div>
+    </div>
+
+    <!-- للمندوب: إدخال رمز الغرفة -->
+    <div id="courierJoinRoomBox" class="room-card-box hidden">
+      <div class="room-hero-icon">📲</div>
+      <h2 class="card-title-mvp" style="font-size:22px;">أدخل رمز الغرفة</h2>
+      <p class="card-subtitle">أدخل رمز الغرفة الذي أرسله لك المدير للانضمام إلى فريق العمل</p>
+
+      <div class="field-box">
+        <span class="field-icon">🔐</span>
+        <input id="joinRoomCodeInput" type="text" placeholder="مثال: 4587" style="text-align:center; font-size:18px; font-weight:800; letter-spacing:2px;" />
       </div>
 
-      <div class="card" style="margin-top:12px;">
-        <h3 style="margin:0 0 6px; font-size:16px;">إعدادات الربط الحي بـ Supabase (مشروع MVP)</h3>
-        <p class="muted">مضبوط على مشروع <code>MVP</code> وجداول (<code>companies</code>, <code>profiles</code>, <code>orders</code>, <code>rooms</code>, <code>driver_locations</code>, <code>activity_logs</code>) وجاهز لمصادقة Google.</p>
-        <input id="sbUrl" class="field" type="text" placeholder="Supabase Project URL" />
-        <input id="sbKey" class="field" type="text" placeholder="Supabase anon / publishable key" />
-        <button class="act b-gray" style="width:100%;" onclick="saveSupabaseConfig()">حفظ إعدادات الربط</button>
-        <div class="notice" id="sbStatus">تم تحميل إعدادات مشروع MVP بنجاح.</div>
+      <button class="btn-primary-grad" type="button" onclick="joinRoomAndEnter()">
+        <span>دخول الغرفة</span>
+        <span>←</span>
+      </button>
+
+      <div class="loc-status-strip" style="margin-top:14px; margin-bottom:0;">
+        ℹ️ ستتمكن من مشاهدة طلباتك وموقع الشركة بعد إدخال رمز الغرفة بنجاح
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 4. مساحة العمل الرئيسية (مدير / مندوب) ================= -->
+  <div id="viewWorkspace" class="app-shell hidden">
+    <div class="main-topbar">
+      <div class="user-chip">
+        <div class="avatar-circle" id="topUserAvatar">م</div>
+        <div>
+          <strong id="topUserName" style="font-size:15px; color:#0b2d6b;">أحمد محمد</strong>
+          <div id="topUserSub" style="font-size:12px; color:#64748b; font-weight:700;">مدير الشركة</div>
+        </div>
+      </div>
+
+      <strong style="font-size:24px; color:#0b2d6b; font-weight:950;">MVP</strong>
+
+      <div class="topbar-actions">
+        <button id="btnTopNewRoom" class="btn-sm btn-blue hidden" type="button" onclick="openRoomGate()">+ إنشاء غرفة</button>
+        <button class="bell-btn" type="button" onclick="alert('لا توجد تنبيهات جديدة حالياً.')">
+          🔔
+          <span class="bell-dot" id="notifCount">1</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== واجهة المدير ===== -->
+    <div id="managerDashboard" class="manager-layout hidden">
+      <aside class="sidebar-nav">
+        <div>
+          <button class="nav-item-btn active" type="button" onclick="selectManagerTab('overview', this)">📊 لوحة التحكم</button>
+          <button class="nav-item-btn" type="button" onclick="selectManagerTab('rooms', this)">🏢 الغرف</button>
+          <button class="nav-item-btn" type="button" onclick="selectManagerTab('couriers', this)">🛵 المندوبين</button>
+          <button class="nav-item-btn" type="button" onclick="selectManagerTab('orders', this)">📦 الطلبات</button>
+          <button class="nav-item-btn" type="button" onclick="selectManagerTab('settings', this)">⚙️ إعدادات التوزيع</button>
+        </div>
+        <button class="nav-item-btn" type="button" onclick="logoutApp()">🚪 تسجيل الخروج</button>
+      </aside>
+
+      <main>
+        <!-- بطاقات المؤشرات -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div>
+              <strong id="kpiActiveCouriers">2</strong>
+              <span>مندوب نشط</span>
+            </div>
+            <div style="font-size:26px;">👥</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <strong id="kpiTodayOrders">3</strong>
+              <span>طلبية اليوم</span>
+            </div>
+            <div style="font-size:26px;">📦</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <strong id="kpiCompletionRate">92%</strong>
+              <span>معدل الإنجاز</span>
+            </div>
+            <div style="font-size:26px;">📈</div>
+          </div>
+        </div>
+
+        <!-- غرف العمل -->
+        <div class="panel-box" id="secRooms">
+          <div class="panel-head">
+            <strong style="font-size:16px; color:#0b2d6b;">🏢 غرف العمل النشطة</strong>
+            <button class="btn-sm btn-gray" type="button" onclick="openRoomGate()">+ إدارة / إنشاء غرفة</button>
+          </div>
+          <div class="rooms-grid" id="managerRoomsGrid"></div>
+        </div>
+
+        <!-- الخريطة الحية -->
+        <div class="panel-box" id="secMap">
+          <div class="panel-head">
+            <strong style="font-size:16px; color:#0b2d6b;">📍 متابعة الميدان والخريطة</strong>
+            <div class="map-tabs" style="margin-bottom:0;">
+              <button class="map-tab-btn active" type="button" onclick="setMapTab(this)">موقع المندوبين</button>
+              <button class="map-tab-btn" type="button" onclick="setMapTab(this)">حركة الطلبات</button>
+              <button class="map-tab-btn" type="button" onclick="setMapTab(this)">الأداء العام</button>
+            </div>
+          </div>
+          <div id="managerMap"></div>
+        </div>
+
+        <!-- إدارة الطلبات والنقل -->
+        <div class="panel-box" id="secOrders">
+          <div class="panel-head">
+            <strong style="font-size:16px; color:#0b2d6b;">📦 إدارة الطلبيات ونقلها</strong>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <input id="mgrNewOrderTitle" type="text" placeholder="رقم الطلب أو اسم العميل..." style="padding:8px 12px; border:1px solid #cbdcf5; border-radius:10px; font-size:12px;" />
+              <input id="mgrNewOrderArea" type="text" placeholder="المنطقة (مثال: عبدون)" style="padding:8px 12px; border:1px solid #cbdcf5; border-radius:10px; font-size:12px;" />
+              <button class="btn-sm btn-green" type="button" onclick="managerAddOrder()">+ إضافة طلب</button>
+            </div>
+          </div>
+          <div id="managerOrdersList"></div>
+        </div>
+
+        <!-- إدارة مناديب الشركة (طرد / إعادة) -->
+        <div class="panel-box" id="secCouriers">
+          <div class="panel-head">
+            <strong style="font-size:16px; color:#0b2d6b;">🛵 إدارة مناديب الشركة (طرد / إعادة)</strong>
+            <button class="btn-sm btn-blue" type="button" onclick="syncCouriersFromSupabase()">تحديث القائمة</button>
+          </div>
+          <p style="font-size:12px; color:#64748b; margin-top:0;">يتم فصل المندوب أو إعادته بتحديث حالة العضوية دون حذف حسابه الشخصي ودون كشف بيانات المناديب لبعضهم.</p>
+          <div id="managerCouriersList"></div>
+        </div>
+
+        <!-- إعدادات التوزيع الذكي والاستراحة -->
+        <div class="panel-box" id="secSettings">
+          <div class="panel-head">
+            <strong style="font-size:16px; color:#0b2d6b;">⚙️ إعدادات التوزيع الذكي والاستراحة</strong>
+            <button class="btn-sm btn-blue" type="button" onclick="autoAssignOrders()">⚡ توزيع الطلبات تلقائياً</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <label style="font-size:13px; font-weight:700; display:flex; align-items:center; gap:8px;">
+              <input type="checkbox" id="chkBreakEnabled" checked disabled />
+              <span>تفعيل الاستراحة الإجبارية بين الطلبات (الحد الأدنى 10 دقائق)</span>
+            </label>
+            <span class="tag-pill tag-done">المدة المعتمدة: 10 دقائق</span>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ===== واجهة المندوب ===== -->
+    <div id="courierDashboard" class="courier-shell hidden">
+      <div class="loc-active-banner">
+        <div>
+          <span>🟢 موقعك مفعّل</span>
+          <span style="margin-right:8px; color:#0f172a;" id="courierAreaDisplay">عمّان - عبدون</span>
+        </div>
+        <button class="btn-sm btn-gray" type="button" onclick="editCourierArea()">✏️ تعديل المنطقة</button>
+      </div>
+
+      <div id="courierRemovedBanner" class="panel-box hidden" style="border-color:#fecaca; background:#fef2f2; color:#991b1b;">
+        <strong>تم فصل عضويتك من الشركة الحالية</strong> (حسابك الشخصي محفوظ دون حذف). يمكنك إدخال كود شركة جديدة للانضمام مجدداً.
+      </div>
+
+      <div class="break-banner" id="courierBreakBanner">
+        ⏱️ حالة الاستراحة: جاهز للتوصيل الآن (يتم تفعيل استراحة 10 دقائق تلقائياً بعد تسليم كل طلب).
+      </div>
+
+      <!-- بطاقة طلبك الحالي -->
+      <div class="order-hero-card" id="currentOrderBox"></div>
+
+      <!-- الطلبات القادمة -->
+      <div class="panel-box">
+        <div class="panel-head">
+          <strong style="font-size:16px; color:#0b2d6b;">📋 الطلبات القادمة</strong>
+          <button class="btn-sm btn-gray" type="button" onclick="openRoomGate()">تبديل الغرفة</button>
+        </div>
+        <div id="courierUpcomingList"></div>
+      </div>
+
+      <div style="text-align:center; margin-top:12px;">
+        <button class="btn-sm btn-gray" type="button" onclick="logoutApp()">🚪 تسجيل الخروج</button>
       </div>
     </div>
   </div>
@@ -528,229 +1265,163 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const BREAK_SECONDS = 10 * 60;
-    const STORAGE_KEY = 'mvp_login_ui_v5';
-    const DEFAULT_SB_URL = 'https://jnbnxncuzvnywayexxte.supabase.co';
-    const DEFAULT_SB_KEY = 'sb_publishable__9i8Y6Y20JN6iF3SFqOzIg_3KjOlslJ';
+    const SUPABASE_URL = 'https://jnbnxncuzvnywayexxte.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable__9i8Y6Y20JN6iF3SFqOzIg_3KjOlslJ';
+    const STORAGE_KEY = 'mvp_unified_app_v1';
+    const MIN_BREAK_SECONDS = 10 * 60;
 
-    let state = {
+    let sb = null;
+    let mapInstance = null;
+    let mapMarkers = [];
+
+    let appState = {
       userId: null,
-      role: 'courier',
+      role: 'courier', // 'manager' | 'courier'
       name: '',
       email: '',
+      companyName: 'شركة التقنية المتقدمة',
       companyCode: '',
       companyId: null,
-      membershipStatus: 'active',
       companyLinkedOnce: false,
-      rememberMe: true,
+      membershipStatus: 'active',
+      areaName: 'عمّان - عبدون',
       lat: 31.9539,
       lng: 35.9106,
+      activeRoomCode: '',
+      activeRoomName: '',
       breakUntil: 0,
-      sbUrl: DEFAULT_SB_URL,
-      sbKey: DEFAULT_SB_KEY,
-      orders: [
-        { id: 1, title: 'طلب #101 — دوار الواحة', delivered: true, assignee: 'المندوب الحالي' },
-        { id: 2, title: 'طلب #102 — طريق المطار', delivered: false, assignee: 'المندوب الحالي' },
-        { id: 3, title: 'طلب #103 — ماركا', delivered: false, assignee: 'المندوب الحالي' }
+      rooms: [
+        { code: '4587', name: 'الغرفة الأولى — عمّان', couriersCount: 6, active: true },
+        { code: '7821', name: 'الغرفة الثانية — الزرقاء', couriersCount: 4, active: true }
       ],
-      couriers: []
+      couriers: [
+        { id: 'c-1', full_name: 'محمد علي', membership_status: 'active', area: 'عمّان - عبدون', lat: 31.956, lng: 35.892 },
+        { id: 'c-2', full_name: 'سامر خالد', membership_status: 'active', area: 'عمّان - تلاع العلي', lat: 31.988, lng: 35.865 }
+      ],
+      orders: [
+        {
+          id: 4587,
+          company: 'شركة التقنية المتقدمة',
+          area: 'عمّان - عبدون',
+          category: 'المنتجات الإلكترونية',
+          distance: '2.5 كم',
+          eta: '15 دقيقة',
+          delivered: false,
+          assignee: 'محمد علي'
+        },
+        {
+          id: 4588,
+          company: 'شركة الحلول الذكية',
+          area: 'عمّان - تلاع العلي',
+          category: 'خدمات البرمجيات',
+          distance: '4.1 كم',
+          eta: '22 دقيقة',
+          delivered: false,
+          assignee: 'محمد علي'
+        }
+      ]
     };
 
-    let map, marker, sbClient;
-    let workspaceOpenedOnce = false;
-
-    function createSbClient() {
-      const url = (state.sbUrl || DEFAULT_SB_URL).trim();
-      const key = (state.sbKey || DEFAULT_SB_KEY).trim();
-      if (window.supabase && window.supabase.createClient) {
-        sbClient = window.supabase.createClient(url, key, {
-          auth: {
-            persistSession: true,
-            autoRefreshToken: true,
-            detectSessionInUrl: true
-          }
+    function initSupabase() {
+      if (!sb && window.supabase && window.supabase.createClient) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
         });
       }
-      return sbClient;
+      return sb;
     }
 
-    function loadSaved() {
+    function saveLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    }
+
+    function loadLocal() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mvp_login_ui_v4');
-        if (raw) {
-          state = { ...state, ...JSON.parse(raw) };
-        }
-        if (!state.sbUrl) state.sbUrl = DEFAULT_SB_URL;
-        if (!state.sbKey) state.sbKey = DEFAULT_SB_KEY;
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) appState = { ...appState, ...JSON.parse(raw) };
       } catch (e) {}
     }
 
-    function saveState() {
+    async function pushDriverLocationSilently() {
+      if (!appState.userId || !sb) return;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        await sb.from('driver_locations').upsert([{
+          user_id: appState.userId,
+          company_id: appState.companyId || null,
+          lat: Number(appState.lat),
+          lng: Number(appState.lng),
+          updated_at: new Date().toISOString()
+        }], { onConflict: 'user_id' });
       } catch (e) {}
     }
 
-    async function syncProfileWithSupabase(user) {
-      if (!user || !user.id) return;
-      const client = sbClient || createSbClient();
-      state.userId = user.id;
-      if (user.email) state.email = user.email;
-      const meta = user.user_metadata || {};
-      const fallbackName = meta.full_name || meta.name || (user.email ? user.email.split('@')[0] : 'مستخدم Google');
-      if (!state.name) state.name = fallbackName;
-
+    async function logActivity(action, metadata = {}) {
+      if (!appState.userId || !sb) return;
       try {
-        const { data: rows, error } = await client
-          .from('profiles')
-          .select('*')
-          .eq('id', state.userId)
-          .limit(1);
-
-        if (!error && Array.isArray(rows) && rows.length > 0) {
-          const prof = rows[0];
-          state.role = prof.role || state.role || 'courier';
-          state.name = prof.full_name || state.name || fallbackName;
-          state.email = prof.email || state.email || '';
-          state.companyId = prof.company_id || state.companyId || null;
-          state.membershipStatus = prof.membership_status || 'active';
-          if (prof.company_id) {
-            state.companyCode = state.companyCode || String(prof.company_id).slice(0, 8);
-            state.companyLinkedOnce = true;
-          }
-        } else {
-          await client.from('profiles').upsert([{
-            id: state.userId,
-            email: state.email || null,
-            full_name: state.name || fallbackName,
-            role: state.role || 'courier',
-            company_id: state.companyId || null,
-            membership_status: 'active'
-          }], { onConflict: 'id' });
-        }
-        saveState();
-      } catch (err) {
-        console.warn('Profile sync warning:', err);
-      }
-    }
-
-    async function logActivity(actionType, details = {}) {
-      if (!state.userId || !sbClient) return;
-      try {
-        await sbClient.from('activity_logs').insert([{
-          actor_id: state.userId,
-          company_id: state.companyId || null,
-          action: actionType,
-          metadata: details
+        await sb.from('activity_logs').insert([{
+          actor_id: appState.userId,
+          company_id: appState.companyId || null,
+          action,
+          metadata
         }]);
       } catch (e) {}
     }
 
-    function autofillForm() {
-      if (state.rememberMe && state.name) document.getElementById('userName').value = state.name;
-      if (state.rememberMe && state.email) document.getElementById('userEmail').value = state.email;
-      if (state.companyCode) document.getElementById('companyCode').value = state.companyCode;
-      if (state.lat) document.getElementById('latInput').value = Number(state.lat).toFixed(6);
-      if (state.lng) document.getElementById('lngInput').value = Number(state.lng).toFixed(6);
-      document.getElementById('sbUrl').value = state.sbUrl || DEFAULT_SB_URL;
-      document.getElementById('sbKey').value = state.sbKey || DEFAULT_SB_KEY;
-      document.getElementById('rememberMe').checked = Boolean(state.rememberMe);
-      updateRoleTabs();
-      updateCompanyCodeVisibility();
-      updateSbBadge();
+    function showScreen(screenId) {
+      ['viewLogin', 'viewRegister', 'viewRoomGate', 'viewWorkspace'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
     }
 
-    function updateRoleTabs() {
-      document.getElementById('tabCourier').className = state.role === 'courier' ? 'role-tab active' : 'role-tab';
-      document.getElementById('tabManager').className = state.role === 'manager' ? 'role-tab active' : 'role-tab';
+    function switchAuthCard(mode) {
+      document.getElementById('loginBox').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('chooseRoleBox').classList.toggle('hidden', mode !== 'chooseRole');
     }
 
-    function updateCompanyCodeVisibility() {
-      const box = document.getElementById('companyCodeBox');
-      if (state.role === 'manager' || (state.companyLinkedOnce && state.companyCode && state.membershipStatus !== 'removed')) {
-        box.classList.add('hidden');
-      } else {
-        box.classList.remove('hidden');
-      }
+    function openRegisterForm(role) {
+      appState.role = role;
+      showScreen('viewRegister');
+      document.getElementById('formCompany').classList.toggle('hidden', role !== 'manager');
+      document.getElementById('formCourier').classList.toggle('hidden', role !== 'courier');
     }
 
-    function setRole(role) {
-      state.role = role;
-      updateRoleTabs();
-      updateCompanyCodeVisibility();
-      saveState();
+    function backToRoleChoice() {
+      showScreen('viewLogin');
+      switchAuthCard('chooseRole');
     }
 
-    function showAuthScreen() {
-      document.getElementById('permissionGate').classList.add('hidden');
-      document.getElementById('workspace').classList.add('hidden');
-      document.getElementById('authCard').classList.remove('hidden');
-      autofillForm();
-    }
+    function captureSilentLocation(target, mode) {
+      const isCompany = target === 'company';
+      document.getElementById(isCompany ? 'btnCompAuto' : 'btnCourAuto').classList.toggle('active', mode === 'auto');
+      document.getElementById(isCompany ? 'btnCompManual' : 'btnCourManual').classList.toggle('active', mode === 'manual');
+      document.getElementById(isCompany ? 'companyManualAreaBox' : 'courierManualAreaBox').classList.toggle('hidden', mode !== 'manual');
+      const note = document.getElementById(isCompany ? 'companyLocNote' : 'courierLocNote');
 
-    function showWorkspaceScreen() {
-      workspaceOpenedOnce = true;
-      document.getElementById('permissionGate').classList.add('hidden');
-      document.getElementById('authCard').classList.add('hidden');
-      document.getElementById('workspace').classList.remove('hidden');
-      renderWorkspace();
-    }
-
-    function requestAutoLocation(onDone) {
-      const statusEl = document.getElementById('permStatus');
-      if (!navigator.geolocation) {
-        statusEl.textContent = 'المتصفح لا يدعم تحديد الموقع تلقائياً، يمكنك إدخال الإحداثيات يدوياً.';
-        if (onDone) onDone(false);
+      if (mode === 'manual') {
+        note.textContent = '🗺️ اكتب اسم المنطقة يدوياً في الحقل أدناه';
         return;
       }
-      statusEl.textContent = 'جاري طلب إذن الموقع وتعبئة الإحداثيات تلقائياً...';
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          state.lat = pos.coords.latitude;
-          state.lng = pos.coords.longitude;
-          document.getElementById('latInput').value = state.lat.toFixed(6);
-          document.getElementById('lngInput').value = state.lng.toFixed(6);
-          statusEl.textContent = 'تم تحديد موقعك وتعبئته تلقائياً بنجاح.';
-          saveState();
-          if (map && marker) {
-            marker.setLatLng([state.lat, state.lng]);
-            map.setView([state.lat, state.lng], 14);
-          }
-          updateCoordsText();
-          if (onDone) onDone(true);
-        },
-        () => {
-          statusEl.textContent = 'لم يتم منح إذن الموقع تلقائياً؛ يمكنك المتابعة وإدخال الموقع يدوياً.';
-          saveState();
-          if (onDone) onDone(false);
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
-    }
 
-    async function completeSessionOrAuth() {
-      const client = sbClient || createSbClient();
-      const { data } = client ? await client.auth.getSession() : { data: { session: null } };
-      if (data && data.session && data.session.user) {
-        await syncProfileWithSupabase(data.session.user);
-        showWorkspaceScreen();
-      } else {
-        showAuthScreen();
+      note.textContent = '📍 جاري تحديد الموقع تلقائياً...';
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            appState.lat = pos.coords.latitude;
+            appState.lng = pos.coords.longitude;
+            note.textContent = '✅ تم التقاط الموقع تلقائياً بنجاح';
+            saveLocal();
+          },
+          () => {
+            note.textContent = '📍 سيتم تحديد الموقع تلقائياً عند دخول مساحة العمل';
+          },
+          { enableHighAccuracy: true, timeout: 8000 }
+        );
       }
     }
 
-    document.getElementById('btnAllowEntry').addEventListener('click', () => {
-      requestAutoLocation(async () => {
-        await completeSessionOrAuth();
-      });
-    });
-
-    document.getElementById('btnManualLoc').addEventListener('click', async () => {
-      await completeSessionOrAuth();
-    });
-
     async function loginWithGoogle() {
-      const client = sbClient || createSbClient();
+      const client = initSupabase();
       const redirectTo = window.location.origin + window.location.pathname;
       if (client) {
         const { error } = await client.auth.signInWithOAuth({
@@ -759,383 +1430,526 @@
         });
         if (!error) return;
       }
-      const urlToUse = (state.sbUrl || DEFAULT_SB_URL).replace(/\/$/, '');
-      window.location.href = `${urlToUse}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
+      window.location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
     }
 
-    async function enterWorkspace() {
-      const nameVal = document.getElementById('userName').value.trim();
-      const emailVal = document.getElementById('userEmail').value.trim();
-      const codeVal = document.getElementById('companyCode').value.trim();
-      const latVal = parseFloat(document.getElementById('latInput').value);
-      const lngVal = parseFloat(document.getElementById('lngInput').value);
-      const remVal = document.getElementById('rememberMe').checked;
-
-      if (!nameVal) {
-        alert('يرجى إدخال الاسم.');
+    async function handleLoginSubmit() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPassword').value.trim();
+      if (!email) {
+        alert('يرجى إدخال البريد الإلكتروني للمتابعة.');
         return;
       }
-      if (state.role === 'courier' && (!state.companyLinkedOnce || state.membershipStatus === 'removed') && !codeVal) {
-        alert('يرجى إدخال كود الشركة عند التسجيل الأول أو بعد تغيير الشركة.');
-        return;
-      }
+      appState.email = email;
+      if (!appState.name) appState.name = email.split('@')[0];
 
-      state.name = nameVal;
-      state.email = emailVal;
-      state.rememberMe = remVal;
-      if (codeVal) {
-        state.companyCode = codeVal;
-        state.companyLinkedOnce = true;
-        state.membershipStatus = 'active';
-      }
-      if (!Number.isNaN(latVal)) state.lat = latVal;
-      if (!Number.isNaN(lngVal)) state.lng = lngVal;
-
-      if (state.userId && sbClient) {
+      const client = initSupabase();
+      if (client && pass) {
         try {
-          await sbClient.from('profiles').update({
-            full_name: state.name,
-            email: state.email || null,
-            role: state.role,
-            membership_status: state.membershipStatus
-          }).eq('id', state.userId);
-        } catch (e) {}
-      }
-
-      saveState();
-      showWorkspaceScreen();
-    }
-
-    async function logoutUser() {
-      workspaceOpenedOnce = false;
-      state.userId = null;
-      if (sbClient) {
-        try { await sbClient.auth.signOut(); } catch (e) {}
-      }
-      saveState();
-      showAuthScreen();
-    }
-
-    function toggleChangeCompany() {
-      document.getElementById('changeCompanyPanel').classList.toggle('hidden');
-    }
-
-    async function applyNewCompany() {
-      const nextCode = document.getElementById('newCompanyCode').value.trim();
-      if (!nextCode) {
-        alert('أدخل كود الشركة الجديدة.');
-        return;
-      }
-      state.companyCode = nextCode;
-      state.companyLinkedOnce = true;
-      state.membershipStatus = 'active';
-      if (state.userId && sbClient) {
-        try {
-          await sbClient.from('profiles').update({
-            membership_status: 'active'
-          }).eq('id', state.userId);
-          await logActivity('courier_company_updated', { company_code: nextCode });
-        } catch (e) {}
-      }
-      saveState();
-      document.getElementById('changeCompanyPanel').classList.add('hidden');
-      document.getElementById('newCompanyCode').value = '';
-      renderWorkspace();
-    }
-
-    function initMap() {
-      if (map) {
-        map.invalidateSize();
-        marker.setLatLng([state.lat, state.lng]);
-        map.setView([state.lat, state.lng], 14);
-        return;
-      }
-      map = L.map('map').setView([state.lat, state.lng], 14);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap'
-      }).addTo(map);
-      marker = L.marker([state.lat, state.lng]).addTo(map).bindPopup(state.name || 'المندوب').openPopup();
-    }
-
-    function updateCoordsText() {
-      document.getElementById('coordsReadout').textContent =
-        `الإحداثيات: ${Number(state.lat).toFixed(6)}, ${Number(state.lng).toFixed(6)}`;
-    }
-
-    function getAvailableCourierOptions() {
-      const activeNames = (state.couriers || [])
-        .filter(c => c.membership_status !== 'removed')
-        .map(c => c.full_name || `مندوب #${String(c.id).slice(0, 5)}`);
-      const base = [state.name || 'المندوب الحالي', 'مندوب 2', 'مندوب 3', ...activeNames];
-      return [...new Set(base.filter(Boolean))];
-    }
-
-    function renderOrders() {
-      const list = document.getElementById('ordersList');
-      if (!list) return;
-      const onBreak = state.breakUntil > Date.now();
-      const isRemovedCourier = state.role === 'courier' && state.membershipStatus === 'removed';
-      const options = getAvailableCourierOptions();
-      list.innerHTML = '';
-
-      state.orders.forEach((ord) => {
-        const div = document.createElement('div');
-        div.className = 'order-item';
-
-        const currentAssignee = ord.assignee || (state.name || 'المندوب الحالي');
-        const info = document.createElement('div');
-        info.innerHTML = `<strong>${ord.title}</strong><div class="muted">${ord.delivered ? 'تم تسليمه' : 'لم يتم تسليمه'} • المسند إليه: ${currentAssignee}</div>`;
-
-        const badge = document.createElement('span');
-        badge.className = `tag ${ord.delivered ? 'tag-done' : 'tag-wait'}`;
-        badge.textContent = ord.delivered ? 'تم تسليمه' : 'لم يتم تسليمه';
-
-        const btn = document.createElement('button');
-        btn.className = ord.delivered ? 'act b-gray' : 'act b-green';
-        btn.textContent = ord.delivered ? 'إلغاء' : 'تسليم';
-        btn.disabled = isRemovedCourier || (!ord.delivered && onBreak);
-        btn.onclick = () => {
-          if (!ord.delivered) {
-            ord.delivered = true;
-            state.breakUntil = Date.now() + BREAK_SECONDS * 1000;
-          } else {
-            ord.delivered = false;
+          const { data } = await client.auth.signInWithPassword({ email, password: pass });
+          if (data && data.user) {
+            appState.userId = data.user.id;
           }
-          saveState();
-          renderOrders();
-          updateBreakTimer();
-        };
+        } catch (e) {}
+      }
 
-        const right = document.createElement('div');
-        right.style.display = 'flex';
-        right.style.alignItems = 'center';
-        right.style.flexWrap = 'wrap';
-        right.style.gap = '6px';
+      saveLocal();
+      openRoomGate();
+    }
 
-        if (state.role === 'manager' && !ord.delivered) {
+    async function completeRegistration(role) {
+      appState.role = role;
+      if (role === 'manager') {
+        const cName = document.getElementById('regCompanyName').value.trim();
+        const cEmail = document.getElementById('regCompanyEmail').value.trim();
+        const cArea = document.getElementById('companyAreaName').value.trim();
+        if (!cName || !cEmail) {
+          alert('يرجى إدخال اسم الشركة والبريد الإلكتروني.');
+          return;
+        }
+        appState.companyName = cName;
+        appState.name = cName;
+        appState.email = cEmail;
+        if (cArea) appState.areaName = cArea;
+        appState.companyCode = 'MVP-' + Math.floor(1000 + Math.random() * 9000);
+        appState.companyLinkedOnce = true;
+      } else {
+        const uName = document.getElementById('regCourierName').value.trim();
+        const uCode = document.getElementById('regCourierCompanyCode').value.trim();
+        const uEmail = document.getElementById('regCourierEmail').value.trim();
+        const uArea = document.getElementById('courierAreaName').value.trim();
+        if (!uName || !uEmail) {
+          alert('يرجى إدخال الاسم والبريد الإلكتروني.');
+          return;
+        }
+        if ((!appState.companyLinkedOnce || appState.membershipStatus === 'removed') && !uCode) {
+          alert('يرجى إدخال كود الشركة عند التسجيل الأول أو بعد تغيير الشركة.');
+          return;
+        }
+        appState.name = uName;
+        appState.email = uEmail;
+        if (uArea) appState.areaName = uArea;
+        if (uCode) {
+          appState.companyCode = uCode;
+          appState.companyLinkedOnce = true;
+          appState.membershipStatus = 'active';
+        }
+      }
+
+      if (appState.userId && sb) {
+        try {
+          await sb.from('profiles').upsert([{
+            id: appState.userId,
+            email: appState.email,
+            full_name: appState.name,
+            role: appState.role,
+            membership_status: appState.membershipStatus
+          }], { onConflict: 'id' });
+        } catch (e) {}
+      }
+
+      saveLocal();
+      openRoomGate();
+    }
+
+    function openRoomGate() {
+      showScreen('viewRoomGate');
+      const isManager = appState.role === 'manager';
+      document.getElementById('roomGateRoleIcon').textContent = isManager ? '🏢' : '🛵';
+      document.getElementById('roomGateRoleLabel').textContent = isManager
+        ? 'حساب شركة — مدير الشركة'
+        : 'حساب مندوب — مندوب التوصيل';
+      document.getElementById('managerCreateRoomBox').classList.toggle('hidden', !isManager);
+      document.getElementById('courierJoinRoomBox').classList.toggle('hidden', isManager);
+    }
+
+    function createRoomAndEnter() {
+      const rName = document.getElementById('newRoomNameInput').value.trim() || 'عمّان - وسط البلد';
+      const generatedCode = String(Math.floor(1000 + Math.random() * 9000));
+      appState.activeRoomCode = generatedCode;
+      appState.activeRoomName = rName;
+      appState.rooms.unshift({
+        code: generatedCode,
+        name: rName,
+        couriersCount: appState.couriers.filter(c => c.membership_status !== 'removed').length,
+        active: true
+      });
+      saveLocal();
+      alert(`تم إنشاء الغرفة "${rName}" بنجاح.\nرمز الغرفة للمندوبين: ${generatedCode}`);
+      enterMainWorkspace();
+    }
+
+    function joinRoomAndEnter() {
+      const code = document.getElementById('joinRoomCodeInput').value.trim();
+      if (!code) {
+        alert('يرجى إدخال رمز الغرفة الذي أرسله لك المدير.');
+        return;
+      }
+      appState.activeRoomCode = code;
+      const found = appState.rooms.find(r => r.code === code);
+      appState.activeRoomName = found ? found.name : `غرفة #${code}`;
+      saveLocal();
+      enterMainWorkspace();
+    }
+
+    function enterMainWorkspace() {
+      showScreen('viewWorkspace');
+      requestWorkspaceLocationSilently();
+
+      const isManager = appState.role === 'manager';
+      document.getElementById('topUserAvatar').textContent = (appState.name || 'م').charAt(0);
+      document.getElementById('topUserName').textContent = appState.name || (isManager ? 'مدير الشركة' : 'مندوب التوصيل');
+      document.getElementById('topUserSub').textContent = isManager
+        ? `${appState.companyName} • كود الشركة: ${appState.companyCode || 'MVP-2026'}`
+        : `مندوب توصيل • غرفة: ${appState.activeRoomCode || '4587'}`;
+
+      document.getElementById('btnTopNewRoom').classList.toggle('hidden', !isManager);
+      document.getElementById('managerDashboard').classList.toggle('hidden', !isManager);
+      document.getElementById('courierDashboard').classList.toggle('hidden', isManager);
+
+      if (isManager) {
+        renderManagerView();
+      } else {
+        renderCourierView();
+      }
+    }
+
+    function requestWorkspaceLocationSilently() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          appState.lat = pos.coords.latitude;
+          appState.lng = pos.coords.longitude;
+          saveLocal();
+          await pushDriverLocationSilently();
+          if (mapInstance) {
+            mapInstance.setView([appState.lat, appState.lng], 12);
+          }
+        },
+        () => {},
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    /* ===== منطق لوحة المدير ===== */
+    function renderManagerView() {
+      const activeCouriers = appState.couriers.filter(c => c.membership_status !== 'removed');
+      const totalOrders = appState.orders.length;
+      const doneOrders = appState.orders.filter(o => o.delivered).length;
+      const rate = totalOrders ? Math.round((doneOrders / totalOrders) * 100) : 100;
+
+      document.getElementById('kpiActiveCouriers').textContent = activeCouriers.length;
+      document.getElementById('kpiTodayOrders').textContent = totalOrders;
+      document.getElementById('kpiCompletionRate').textContent = `${rate}%`;
+
+      const roomsGrid = document.getElementById('managerRoomsGrid');
+      roomsGrid.innerHTML = appState.rooms.map(r => `
+        <div class="room-mini-card">
+          <div>
+            <strong style="display:block; font-size:14px; color:#0b2d6b;">${r.name}</strong>
+            <small style="color:#64748b; font-weight:700;">رمز الغرفة: ${r.code} • ${activeCouriers.length} مندوبين</small>
+            <div style="margin-top:4px; font-size:11px; color:#15803d; font-weight:800;">
+              <span class="status-dot-green"></span>نشطة
+            </div>
+          </div>
+          <button class="btn-sm btn-gray" type="button" onclick="copyRoomCode('${r.code}')">نسخ الرمز</button>
+        </div>
+      `).join('');
+
+      renderManagerOrders();
+      renderManagerCouriers();
+      initManagerMap();
+    }
+
+    function copyRoomCode(code) {
+      if (navigator.clipboard) navigator.clipboard.writeText(code);
+      alert(`تم نسخ رمز الغرفة (${code}) لإرساله للمندوبين.`);
+    }
+
+    function initManagerMap() {
+      if (!mapInstance) {
+        mapInstance = L.map('managerMap').setView([appState.lat, appState.lng], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 18,
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(mapInstance);
+      } else {
+        setTimeout(() => mapInstance.invalidateSize(), 120);
+      }
+
+      mapMarkers.forEach(m => mapInstance.removeLayer(m));
+      mapMarkers = [];
+
+      const companyPin = L.marker([appState.lat, appState.lng]).addTo(mapInstance)
+        .bindPopup(`🏢 مقر الشركة — ${appState.areaName}`);
+      mapMarkers.push(companyPin);
+
+      appState.couriers.filter(c => c.membership_status !== 'removed').forEach(c => {
+        const pin = L.marker([c.lat || appState.lat, c.lng || appState.lng]).addTo(mapInstance)
+          .bindPopup(`🛵 ${c.full_name} — ${c.area || 'متصل الآن'}`);
+        mapMarkers.push(pin);
+      });
+    }
+
+    function setMapTab(btn) {
+      document.querySelectorAll('.map-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function selectManagerTab(section, btn) {
+      document.querySelectorAll('.nav-item-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const mapIds = {
+        rooms: 'secRooms',
+        couriers: 'secCouriers',
+        orders: 'secOrders',
+        settings: 'secSettings'
+      };
+      if (mapIds[section]) {
+        document.getElementById(mapIds[section]).scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function managerAddOrder() {
+      const title = document.getElementById('mgrNewOrderTitle').value.trim();
+      const area = document.getElementById('mgrNewOrderArea').value.trim() || 'عمّان';
+      if (!title) return;
+      const firstActive = appState.couriers.find(c => c.membership_status !== 'removed');
+      appState.orders.unshift({
+        id: Math.floor(4600 + Math.random() * 300),
+        company: title,
+        area,
+        category: 'شحنة توصيل',
+        distance: '3.0 كم',
+        eta: '18 دقيقة',
+        delivered: false,
+        assignee: firstActive ? firstActive.full_name : 'غير مسند'
+      });
+      document.getElementById('mgrNewOrderTitle').value = '';
+      document.getElementById('mgrNewOrderArea').value = '';
+      saveLocal();
+      renderManagerView();
+    }
+
+    function renderManagerOrders() {
+      const list = document.getElementById('managerOrdersList');
+      const activeNames = appState.couriers
+        .filter(c => c.membership_status !== 'removed')
+        .map(c => c.full_name);
+
+      list.innerHTML = '';
+      appState.orders.forEach(ord => {
+        const row = document.createElement('div');
+        row.className = 'upcoming-card';
+        row.innerHTML = `
+          <div>
+            <strong>طلب #${ord.id} — ${ord.company}</strong>
+            <div style="font-size:12px; color:#64748b; font-weight:600;">📍 ${ord.area} • المسند إليه: ${ord.assignee}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="tag-pill ${ord.delivered ? 'tag-done' : 'tag-wait'}">${ord.delivered ? 'تم التسليم' : 'في الانتظار'}</span>
+          </div>
+        `;
+
+        if (!ord.delivered && activeNames.length > 0) {
           const sel = document.createElement('select');
-          sel.style.padding = '7px 8px';
-          sel.style.borderRadius = '8px';
-          sel.style.border = '1px solid #cbd5e1';
+          sel.style.padding = '7px 10px';
+          sel.style.borderRadius = '9px';
+          sel.style.border = '1px solid #cbdcf5';
           sel.style.fontSize = '12px';
-          options.forEach((optName) => {
-            const o = document.createElement('option');
-            o.value = optName;
-            o.textContent = `نقل إلى: ${optName}`;
-            if (optName === currentAssignee) o.selected = true;
-            sel.appendChild(o);
+          activeNames.forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = `نقل إلى: ${name}`;
+            if (name === ord.assignee) opt.selected = true;
+            sel.appendChild(opt);
           });
           sel.onchange = async () => {
-            const prev = ord.assignee;
             ord.assignee = sel.value;
-            saveState();
-            renderOrders();
-            await logActivity('order_transferred', { order_id: ord.id, from: prev, to: ord.assignee });
+            saveLocal();
+            renderManagerOrders();
+            await logActivity('order_reassigned', { order_id: ord.id, to: ord.assignee });
           };
-          right.appendChild(sel);
+          row.lastElementChild.prepend(sel);
         }
-
-        right.appendChild(badge);
-        right.appendChild(btn);
-
-        div.appendChild(info);
-        div.appendChild(right);
-        list.appendChild(div);
-      });
-    }
-
-    function addOrder() {
-      const inp = document.getElementById('newOrderTitle');
-      const title = inp.value.trim();
-      if (!title) return;
-      state.orders.unshift({
-        id: Date.now(),
-        title,
-        delivered: false,
-        assignee: state.name || 'المندوب الحالي'
-      });
-      inp.value = '';
-      saveState();
-      renderOrders();
-    }
-
-    async function refreshCouriersFromSupabase() {
-      if (state.role !== 'manager' || !sbClient) return;
-      try {
-        let query = sbClient
-          .from('profiles')
-          .select('id,full_name,role,company_id,membership_status')
-          .eq('role', 'courier');
-        if (state.companyId) {
-          query = query.eq('company_id', state.companyId);
-        }
-        const { data: rows, error } = await query;
-        if (!error && Array.isArray(rows) && rows.length > 0) {
-          state.couriers = rows;
-          saveState();
-        }
-      } catch (e) {}
-      renderCouriersPanel();
-    }
-
-    async function setCourierMembership(courierId, nextStatus) {
-      const target = state.couriers.find(c => String(c.id) === String(courierId));
-      if (!target) return;
-
-      const updatedCompanyId = nextStatus === 'removed' ? null : (state.companyId || target.company_id || null);
-      target.membership_status = nextStatus;
-      target.company_id = updatedCompanyId;
-
-      if (sbClient) {
-        try {
-          await sbClient.from('profiles').update({
-            membership_status: nextStatus,
-            company_id: updatedCompanyId
-          }).eq('id', courierId);
-          await logActivity(nextStatus === 'removed' ? 'courier_removed' : 'courier_restored', {
-            courier_id: courierId,
-            membership_status: nextStatus
-          });
-        } catch (err) {}
-      }
-
-      saveState();
-      renderCouriersPanel();
-      renderOrders();
-    }
-
-    function renderCouriersPanel() {
-      const panel = document.getElementById('managerCouriersPanel');
-      const list = document.getElementById('couriersList');
-      if (state.role !== 'manager') {
-        panel.classList.add('hidden');
-        return;
-      }
-      panel.classList.remove('hidden');
-      list.innerHTML = '';
-
-      if (!Array.isArray(state.couriers) || state.couriers.length === 0) {
-        list.innerHTML = '<div class="muted">لا يوجد مناديب مرتبطون حالياً في جدول profiles.</div>';
-        return;
-      }
-
-      state.couriers.forEach((c, idx) => {
-        const isRemoved = c.membership_status === 'removed';
-        const displayLabel = c.full_name || `مندوب #${idx + 1}`;
-        const row = document.createElement('div');
-        row.className = 'courier-item';
-
-        const left = document.createElement('div');
-        left.innerHTML = `<strong>${displayLabel}</strong> <span class="tag ${isRemoved ? 'tag-removed' : 'tag-done'}">${isRemoved ? 'مفصول / مطرود' : 'نشط'}</span>`;
-
-        const btn = document.createElement('button');
-        btn.className = isRemoved ? 'act b-green' : 'act b-red';
-        btn.textContent = isRemoved ? 'إعادة المندوب' : 'طرد المندوب';
-        btn.onclick = () => setCourierMembership(c.id, isRemoved ? 'active' : 'removed');
-
-        row.appendChild(left);
-        row.appendChild(btn);
         list.appendChild(row);
       });
     }
 
-    function updateBreakTimer() {
-      const box = document.getElementById('breakTimerBox');
-      if (!box) return;
-      const remMs = state.breakUntil - Date.now();
-      if (remMs > 0) {
-        const totalSec = Math.ceil(remMs / 1000);
-        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
-        const secs = String(totalSec % 60).padStart(2, '0');
-        box.textContent = `استراحة إجبارية نشطة: ${mins}:${secs} متبقية بين الطلبات (الحد الأدنى 10 دقائق).`;
-      } else {
-        box.textContent = 'حالة الاستراحة: جاهز الآن (يتم تفعيل عدّاد 10 دقائق تلقائياً عند تسليم طلب).';
+    async function syncCouriersFromSupabase() {
+      if (!sb) return;
+      try {
+        const { data } = await sb.from('profiles')
+          .select('id,full_name,role,company_id,membership_status')
+          .eq('role', 'courier');
+        if (Array.isArray(data) && data.length > 0) {
+          appState.couriers = data.map((d, i) => ({
+            ...d,
+            full_name: d.full_name || `مندوب #${i + 1}`,
+            area: 'عمّان',
+            lat: appState.lat + (i + 1) * 0.008,
+            lng: appState.lng - (i + 1) * 0.008
+          }));
+          saveLocal();
+          renderManagerView();
+        }
+      } catch (e) {}
+    }
+
+    function renderManagerCouriers() {
+      const box = document.getElementById('managerCouriersList');
+      box.innerHTML = '';
+      appState.couriers.forEach(c => {
+        const removed = c.membership_status === 'removed';
+        const item = document.createElement('div');
+        item.className = 'upcoming-card';
+        item.innerHTML = `
+          <div>
+            <strong>${c.full_name}</strong>
+            <span class="tag-pill ${removed ? 'tag-removed' : 'tag-done'}" style="margin-right:8px;">
+              ${removed ? 'مفصول / مطرود' : 'نشط'}
+            </span>
+            <div style="font-size:12px; color:#64748b; margin-top:3px;">📍 ${c.area || 'عمّان'}</div>
+          </div>
+          <button class="btn-sm ${removed ? 'btn-green' : 'btn-red'}" type="button">
+            ${removed ? 'إعادة المندوب' : 'طرد المندوب'}
+          </button>
+        `;
+        item.querySelector('button').onclick = async () => {
+          c.membership_status = removed ? 'active' : 'removed';
+          if (sb && !String(c.id).startsWith('c-')) {
+            try {
+              await sb.from('profiles').update({
+                membership_status: c.membership_status,
+                company_id: removed ? (appState.companyId || null) : null
+              }).eq('id', c.id);
+            } catch (e) {}
+          }
+          await logActivity(removed ? 'courier_restored' : 'courier_removed', { courier: c.full_name });
+          saveLocal();
+          renderManagerView();
+        };
+        box.appendChild(item);
+      });
+    }
+
+    function autoAssignOrders() {
+      const active = appState.couriers.filter(c => c.membership_status !== 'removed');
+      if (!active.length) return;
+      let idx = 0;
+      appState.orders.forEach(o => {
+        if (!o.delivered) {
+          o.assignee = active[idx % active.length].full_name;
+          idx++;
+        }
+      });
+      saveLocal();
+      renderManagerOrders();
+      alert('تم توزيع الطلبات غير المسلمة تلقائياً على المناديب النشطين.');
+    }
+
+    /* ===== منطق لوحة المندوب ===== */
+    function editCourierArea() {
+      const next = prompt('أدخل اسم منطقتك الحالية:', appState.areaName);
+      if (next && next.trim()) {
+        appState.areaName = next.trim();
+        saveLocal();
+        renderCourierView();
       }
     }
 
-    function saveSupabaseConfig() {
-      state.sbUrl = (document.getElementById('sbUrl').value || DEFAULT_SB_URL).trim();
-      state.sbKey = (document.getElementById('sbKey').value || DEFAULT_SB_KEY).trim();
-      createSbClient();
-      saveState();
-      updateSbBadge();
-      alert('تم حفظ إعدادات مشروع MVP على Supabase.');
-    }
+    function renderCourierView() {
+      document.getElementById('courierAreaDisplay').textContent = appState.areaName || 'عمّان - عبدون';
+      const isRemoved = appState.membershipStatus === 'removed';
+      document.getElementById('courierRemovedBanner').classList.toggle('hidden', !isRemoved);
 
-    function updateSbBadge() {
-      const badge = document.getElementById('envBadge');
-      const status = document.getElementById('sbStatus');
-      const activeUrl = state.sbUrl || DEFAULT_SB_URL;
-      badge.textContent = 'مربوط بمشروع MVP على Supabase';
-      status.textContent = `المشروع النشط: ${activeUrl} — فعّل مزود Google في Authentication > Providers وأضف https://amsonmns-art.github.io/mvp/ في Redirect URLs.`;
-    }
+      const onBreak = appState.breakUntil > Date.now();
+      const pending = appState.orders.filter(o => !o.delivered);
+      const current = pending[0];
+      const upcoming = pending.slice(1);
 
-    function renderWorkspace() {
-      const roleText = state.role === 'manager' ? 'حساب الإدارة (متابعة عامة)' : 'حساب الموظف / المندوب';
-      document.getElementById('activeUserTitle').textContent = `${state.name || 'مستخدم'} — ${roleText}`;
-      document.getElementById('activeCompanyInfo').textContent =
-        state.role === 'manager'
-          ? 'صلاحية المتابعة العامة وإدارة المناديب والطلبيات'
-          : `كود الشركة: ${state.companyCode || 'غير محدد'} | الحالة: ${state.membershipStatus === 'removed' ? 'مفصول' : 'نشط'}`;
-
-      const noticeBox = document.getElementById('membershipNoticeBox');
-      if (state.role === 'courier' && state.membershipStatus === 'removed') {
-        noticeBox.classList.remove('hidden');
-        noticeBox.textContent = 'تم فصل عضويتك من الشركة الحالية (حسابك الشخصي محفوظ دون حذف). يمكنك إدخال كود شركة جديدة عبر زر "تغيير الشركة".';
+      const currentBox = document.getElementById('currentOrderBox');
+      if (!current) {
+        currentBox.innerHTML = `
+          <div style="text-align:center; padding:18px;">
+            <div style="font-size:34px; margin-bottom:6px;">✅</div>
+            <strong style="font-size:17px; color:#0b2d6b;">أنجزت جميع طلباتك الحالية!</strong>
+            <p style="font-size:13px; color:#64748b;">بانتظار إسناد طلبات جديدة من الإدارة.</p>
+          </div>
+        `;
       } else {
-        noticeBox.classList.add('hidden');
+        currentBox.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:16px; color:#0b2d6b;">📦 طلبك الحالي</strong>
+            <span class="order-badge-blue">رقم الطلب #${current.id}</span>
+          </div>
+          <div style="font-size:16px; font-weight:900; color:#0f172a; margin-bottom:4px;">🏢 ${current.company}</div>
+          <div style="font-size:13px; color:#475569; font-weight:700; margin-bottom:4px;">📍 ${current.area}</div>
+          <div style="font-size:12px; color:#64748b; font-weight:700;">🏷️ ${current.category}</div>
+
+          <div class="metrics-pair">
+            <div>
+              <small style="color:#64748b; font-weight:700;">🧭 المسافة</small>
+              <strong style="display:block; font-size:18px; color:#0b2d6b; margin-top:2px;">${current.distance}</strong>
+            </div>
+            <div>
+              <small style="color:#64748b; font-weight:700;">⏱️ الوقت المتوقع للوصول</small>
+              <strong style="display:block; font-size:18px; color:#0b2d6b; margin-top:2px;">${current.eta}</strong>
+            </div>
+          </div>
+
+          <button id="btnDeliverCurrent" class="btn-primary-grad" type="button" ${isRemoved || onBreak ? 'disabled style="opacity:0.6; cursor:not-allowed;"' : ''}>
+            <span>✅ تم التسليم</span>
+          </button>
+        `;
+
+        const deliverBtn = document.getElementById('btnDeliverCurrent');
+        if (deliverBtn && !isRemoved && !onBreak) {
+          deliverBtn.onclick = async () => {
+            current.delivered = true;
+            appState.breakUntil = Date.now() + MIN_BREAK_SECONDS * 1000;
+            saveLocal();
+            await logActivity('order_delivered', { order_id: current.id });
+            renderCourierView();
+          };
+        }
       }
 
-      updateCoordsText();
-      initMap();
-      renderOrders();
-      renderCouriersPanel();
-      if (state.role === 'manager') refreshCouriersFromSupabase();
-      updateBreakTimer();
+      const upList = document.getElementById('courierUpcomingList');
+      if (upcoming.length === 0) {
+        upList.innerHTML = '<div style="font-size:13px; color:#64748b; text-align:center; padding:10px;">لا توجد طلبات قادمة في قائمة الانتظار حالياً.</div>';
+      } else {
+        upList.innerHTML = upcoming.map(u => `
+          <div class="upcoming-card">
+            <div>
+              <strong style="display:block; font-size:14px;">رقم الطلب #${u.id} — ${u.company}</strong>
+              <small style="color:#64748b; font-weight:700;">📍 ${u.area} • ${u.category}</small>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="tag-pill tag-wait">⏳ في الانتظار</span>
+              <button class="btn-sm btn-blue" type="button" onclick="alert('تفاصيل الطلب #${u.id}:\\nالجهة: ${u.company}\\nالمنطقة: ${u.area}\\nالمسافة: ${u.distance}')">عرض التفاصيل ←</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      updateBreakCountdown();
     }
 
-    (async function bootApp() {
-      loadSaved();
-      autofillForm();
-      const client = createSbClient();
+    function updateBreakCountdown() {
+      const banner = document.getElementById('courierBreakBanner');
+      if (!banner) return;
+      const rem = appState.breakUntil - Date.now();
+      if (rem > 0) {
+        const sec = Math.ceil(rem / 1000);
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        banner.textContent = `⏱️ استراحة إجبارية نشطة: ${mm}:${ss} متبقية قبل استلام الطلب التالي (10 دقائق).`;
+      } else {
+        banner.textContent = '⏱️ حالة الاستراحة: جاهز للتوصيل الآن (يتم تفعيل استراحة 10 دقائق تلقائياً بعد تسليم كل طلب).';
+      }
+    }
 
-      const hasAuthParams =
-        window.location.search.includes('code=') ||
-        window.location.hash.includes('access_token=') ||
-        window.location.hash.includes('refresh_token=');
+    setInterval(updateBreakCountdown, 1000);
 
+    async function logoutApp() {
+      if (sb) {
+        try { await sb.auth.signOut(); } catch (e) {}
+      }
+      appState.userId = null;
+      saveLocal();
+      showScreen('viewLogin');
+      switchAuthCard('login');
+    }
+
+    (async function boot() {
+      loadLocal();
+      const client = initSupabase();
       if (client) {
         client.auth.onAuthStateChange(async (event, session) => {
           if (session && session.user) {
             if (window.history && window.history.replaceState) {
               window.history.replaceState({}, document.title, window.location.pathname);
             }
-            await syncProfileWithSupabase(session.user);
-            showWorkspaceScreen();
-          } else if (event === 'SIGNED_OUT') {
-            workspaceOpenedOnce = false;
-            showAuthScreen();
+            appState.userId = session.user.id;
+            if (session.user.email) appState.email = session.user.email;
+            const meta = session.user.user_metadata || {};
+            if (!appState.name) appState.name = meta.full_name || meta.name || appState.email.split('@')[0];
+            saveLocal();
+            openRoomGate();
           }
         });
 
         const { data } = await client.auth.getSession();
         if (data && data.session && data.session.user) {
-          if (window.history && window.history.replaceState) {
-            window.history.replaceState({}, document.title, window.location.pathname);
-          }
-          await syncProfileWithSupabase(data.session.user);
-          showWorkspaceScreen();
+          appState.userId = data.session.user.id;
+          if (data.session.user.email) appState.email = data.session.user.email;
+          saveLocal();
+          openRoomGate();
           return;
         }
       }
-
-      if (hasAuthParams) {
-        showAuthScreen();
-        return;
-      }
-
-      document.getElementById('permStatus').textContent = 'بانتظار موافقتك للدخول وتفعيل الموقع.';
+      showScreen('viewLogin');
+      switchAuthCard('login');
     })();
   </script>
 </body>
